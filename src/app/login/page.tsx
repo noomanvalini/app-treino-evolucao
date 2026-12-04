@@ -13,12 +13,12 @@ import { auth } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import ClipzBodyBadge from '@/components/ClipzBodyBadge';
 import OnboardingFlow from '@/components/OnboardingFlow';
-import { Eye, EyeOff, Loader2, Mail, Sparkles, X, Check, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Mail, X, Check, ArrowLeft } from 'lucide-react';
 
 type AuthModalMode = 'closed' | 'login' | 'register' | 'forgot';
 
 export default function Login() {
-  const { user, isOnboarding, enterPreviewMode, loading: authLoading } = useAuth();
+  const { user, isOnboarding, loading: authLoading } = useAuth();
   const router = useRouter();
 
   const [modalMode, setModalMode] = useState<AuthModalMode>('closed');
@@ -250,7 +250,7 @@ export default function Login() {
             </button>
           </div>
 
-          {/* Login Link + Preview Mode + Legal */}
+          {/* Login Link + Legal */}
           <div className="flex flex-col items-center gap-[10px] pt-[4px] text-center">
             <p className="text-[12px] text-[#f8fafc]">
               Já possui uma conta?{' '}
@@ -262,19 +262,6 @@ export default function Login() {
                 Fazer login
               </button>
             </p>
-
-            {/* Preview Mode Shortcut (kept until production merge) */}
-            <button
-              type="button"
-              onClick={() => {
-                enterPreviewMode();
-                router.push('/dashboard');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-[#ffb95f] backdrop-blur-md transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Entrar no Modo Preview (Ver Nova UI)
-            </button>
 
             <p className="text-[10px] leading-[13px] text-[#f8fafc]/80">
               Ao continuar, você concorda com nossos{' '}
