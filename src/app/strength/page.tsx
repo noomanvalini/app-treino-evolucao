@@ -1661,7 +1661,7 @@ function StrengthContent() {
       {/* Global 3-Element Top App Bar (omitted when embedded inside /evolution) */}
       {!isEmbedded && <AppHeader />}
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* SECTION 1: HEADER DA PÁGINA + QUICK FILTER PILL (Figma Node 29:836) */}
         <section className="flex items-center justify-between py-[4px] w-full">
           <h1 className="font-heading font-bold text-[#f8fafc] text-[24px] tracking-[-0.7px] uppercase leading-[32px]">
@@ -1789,7 +1789,7 @@ function StrengthContent() {
             <Loader2 className="h-8 w-8 animate-spin text-[#f59e0b]" />
           </div>
         ) : displayedExercises.length === 0 ? (
-          <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[12px] p-8 text-center space-y-3">
+          <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-8 text-center space-y-3">
             <Dumbbell className="h-8 w-8 text-[#64748b] mx-auto" />
             <p className="text-xs text-[#94a3b8]">
               Nenhum exercício com carga registrada {selectedMuscle === 'Todos' ? 'ainda' : `para ${selectedMuscle}`}.
@@ -1816,7 +1816,7 @@ function StrengthContent() {
                 return (
                   <article
                     key={exercise.id}
-                    className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[12px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] flex flex-col gap-[14px] w-full transition-all"
+                    className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] flex flex-col gap-[14px] w-full transition-all"
                   >
                     {/* Top Header Row: Title + Subtitle + Edit/Delete + "+ Carga" Button */}
                     <div className="flex items-start justify-between gap-2 w-full">
@@ -1837,7 +1837,7 @@ function StrengthContent() {
                         <button
                           type="button"
                           onClick={(e) => handleOpenEditExerciseModal(exercise, e)}
-                          className="bg-black hover:bg-[#1c1c13] w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-[#94a3b8] hover:text-[#ffb95f] transition-colors"
+                          className="bg-black hover:bg-white/[0.04] w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-[#94a3b8] hover:text-[#ffb95f] transition-colors"
                           title="Editar nome do exercício"
                         >
                           <Pencil className="w-[13px] h-[13px]" />
@@ -1848,7 +1848,7 @@ function StrengthContent() {
                             e.stopPropagation();
                             setDeleteExerciseConfirm(exercise);
                           }}
-                          className="bg-black hover:bg-[#1c1c13] w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-[#94a3b8] hover:text-[#ff6e61] transition-colors"
+                          className="bg-black hover:bg-white/[0.04] w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-[#94a3b8] hover:text-[#ff6e61] transition-colors"
                           title="Excluir exercício"
                         >
                           <Trash2 className="w-[13px] h-[13px]" />
@@ -2135,7 +2135,7 @@ function StrengthContent() {
             onClick={handleOpenBottomRegisterModal}
             className="bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[16px] pr-[8px] py-[8px] rounded-full shadow-[0px_8px_20px_-4px_rgba(255,255,255,0.08)] flex items-center justify-between w-full transition-transform active:scale-[0.98]"
           >
-            <span className="font-heading font-semibold text-[#202017] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
+            <span className="font-heading font-semibold text-[#100F0F] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
               REGISTRAR NOVO TREINO
             </span>
             <span className="bg-[#ffb95f] rounded-full w-[32px] h-[32px] shrink-0 flex items-center justify-center">
@@ -2161,7 +2161,7 @@ function StrengthContent() {
           (Following exact pattern of Modal Nova Avaliação 62:702)
          ===================================================================== */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200">
           <div className="bg-[#f4f4f0] rounded-[24px] shadow-[0px_20px_50px_-10px_rgba(0,0,0,0.85)] w-full max-w-[448px] max-h-[90vh] flex flex-col overflow-hidden relative">
             {/* Top Subtle Amber Glow Line */}
             <div className="h-[4px] w-full bg-gradient-to-r from-[rgba(255,185,95,0.5)] via-[#ffb95f] to-[rgba(255,185,95,0.5)] shrink-0" />
@@ -2659,7 +2659,7 @@ function StrengthContent() {
           MODAL OFF-WHITE (#f4f4f0): EDITAR SÉRIE / CARGA
          ===================================================================== */}
       {isEditLogModalOpen && editingLog && (
-        <div className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.82)] flex items-center justify-center px-[12px] py-[20px]">
+        <div className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-center justify-center px-[12px] py-[20px]">
           <div className="bg-[#f4f4f0] rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="h-[4px] w-full bg-gradient-to-r from-[rgba(255,185,95,0.5)] via-[#ffb95f] to-[rgba(255,185,95,0.5)]" />
             <div className="p-[16px] space-y-[14px]">
@@ -2829,7 +2829,7 @@ function StrengthContent() {
 
       {/* Modal: Edit Exercise Name */}
       {isEditExerciseModalOpen && editingExercise && (
-        <div className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.82)] flex items-center justify-center px-[12px]">
+        <div className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-center justify-center px-[12px]">
           <div className="bg-[#f4f4f0] rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="h-[4px] w-full bg-gradient-to-r from-[rgba(255,185,95,0.5)] via-[#ffb95f] to-[rgba(255,185,95,0.5)]" />
             <div className="p-[16px] space-y-[12px]">
@@ -2885,7 +2885,7 @@ function StrengthContent() {
 
       {/* Modal: Confirm Delete Exercise */}
       {deleteExerciseConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
           <div className="bg-[#151413] border border-white/10 rounded-[16px] w-full max-w-sm p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-[#ff6e61]">
               <div className="p-2.5 rounded-full bg-[#ff6e61]/10">
@@ -2904,7 +2904,7 @@ function StrengthContent() {
               <button
                 type="button"
                 onClick={() => setDeleteExerciseConfirm(null)}
-                className="flex-1 bg-black hover:bg-[#1c1c13] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs"
+                className="flex-1 bg-black hover:bg-white/[0.04] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs"
               >
                 Cancelar
               </button>
@@ -2923,7 +2923,7 @@ function StrengthContent() {
 
       {/* Modal: Confirm Delete Log */}
       {deleteLogConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
           <div className="bg-[#151413] border border-white/10 rounded-[16px] w-full max-w-sm p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-[#ff6e61]">
               <div className="p-2.5 rounded-full bg-[#ff6e61]/10">
@@ -2940,7 +2940,7 @@ function StrengthContent() {
               <button
                 type="button"
                 onClick={() => setDeleteLogConfirmId(null)}
-                className="flex-1 bg-black hover:bg-[#1c1c13] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs"
+                className="flex-1 bg-black hover:bg-white/[0.04] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs"
               >
                 Cancelar
               </button>
@@ -2959,7 +2959,7 @@ function StrengthContent() {
 
       {/* Modal: Session Details Pop-up */}
       {sessionDetailsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/10 rounded-[16px] w-full max-w-sm p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
             <div className="flex items-start justify-between border-b border-white/10 pb-3">
               <div className="space-y-0.5 pr-2 min-w-0">
@@ -3070,7 +3070,7 @@ function StrengthContent() {
                   setSessionDetailsModal(null);
                   handleOpenEditLogModal(logToEdit);
                 }}
-                className="flex-1 bg-black hover:bg-[#1c1c13] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs flex items-center justify-center gap-1.5"
+                className="flex-1 bg-black hover:bg-white/[0.04] text-[#f8fafc] font-semibold py-2.5 rounded-full text-xs flex items-center justify-center gap-1.5"
               >
                 <Pencil className="h-3.5 w-3.5 text-[#ffb95f]" /> Editar
               </button>

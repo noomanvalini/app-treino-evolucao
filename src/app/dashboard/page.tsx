@@ -785,7 +785,7 @@ export default function DashboardPage() {
       <AppHeader />
 
       {/* Main Content Container */}
-      <main className="py-4 max-w-md mx-auto space-y-4">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* SECTION 1: Saudação + Hero Card "TREINO DE HOJE" */}
         <section className="space-y-3">
           <div className="pt-1">
@@ -800,9 +800,9 @@ export default function DashboardPage() {
               href="/workout/active"
               className={`block w-full ${
                 isContrast
-                  ? 'bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] hover:bg-[#1c1c13] border-2 border-[#ffb95f]'
+                  ? 'bg-[#151413] hover:bg-white/[0.04] border-2 border-[#f59e0b]'
                   : 'bg-[#202017] hover:bg-[#2a2b21] border-2 border-[#d3e156]'
-              } text-[#e3e3d6] rounded-[12px] p-3.5 shadow-lg transition-all active:scale-[0.98]`}
+              } text-[#f8fafc] rounded-[16px] p-3.5 shadow-lg transition-all active:scale-[0.98]`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -848,7 +848,7 @@ export default function DashboardPage() {
           <div
             className={`${
               isContrast ? 'bg-[#f4f4f0]' : 'bg-[#2a2b21]'
-            } rounded-[12px] p-[16px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] relative overflow-hidden transition-colors`}
+            } rounded-[16px] p-[16px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] relative overflow-hidden transition-colors`}
           >
             {/* Ambient Glow Behind CTA (Figma Node 59:177) */}
             <div className="absolute bg-[rgba(211,225,86,0.1)] blur-[64px] -bottom-[40px] -right-[40px] rounded-full w-[176px] h-[176px] pointer-events-none" />
@@ -1012,9 +1012,9 @@ export default function DashboardPage() {
         <section
           className={`${
             isContrast
-              ? 'bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))]'
+              ? 'bg-[#151413] border border-white/[0.08]'
               : 'bg-[#202017]'
-          } rounded-[12px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors`}
+          } rounded-[16px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors`}
         >
           {/* Header (Figma Node 59:229) */}
           <div className="flex items-center justify-between w-full">
@@ -1126,7 +1126,7 @@ export default function DashboardPage() {
                 href="/measures"
                 className={`${
                   isContrast
-                    ? 'bg-black hover:bg-[#1c1c13]'
+                    ? 'bg-black hover:bg-white/[0.06]'
                     : 'bg-[#2a2b21] hover:bg-[#323328]'
                 } p-[10px] rounded-[8px] flex flex-col items-start justify-between transition-colors min-w-0`}
               >
@@ -1151,7 +1151,7 @@ export default function DashboardPage() {
                 href="/profile"
                 className={`${
                   isContrast
-                    ? 'bg-black hover:bg-[#1c1c13]'
+                    ? 'bg-black hover:bg-white/[0.06]'
                     : 'bg-[#2a2b21] hover:bg-[#323328]'
                 } p-[10px] rounded-[8px] flex flex-col items-start justify-between transition-colors min-w-0`}
               >
@@ -1176,7 +1176,7 @@ export default function DashboardPage() {
                 href="/profile"
                 className={`${
                   isContrast
-                    ? 'bg-black hover:bg-[#1c1c13]'
+                    ? 'bg-black hover:bg-white/[0.06]'
                     : 'bg-[#2a2b21] hover:bg-[#323328]'
                 } p-[10px] rounded-[8px] flex flex-col items-start justify-between transition-colors min-w-0`}
               >
@@ -1358,9 +1358,9 @@ export default function DashboardPage() {
             <div
               className={`${
                 isContrast
-                  ? 'bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))]'
+                  ? 'bg-[#151413] border border-white/[0.08]'
                   : 'bg-[#202017]'
-              } rounded-[12px] p-4 text-center`}
+              } rounded-[16px] p-4 text-center`}
             >
               <p className="text-xs text-[#94a3b8]">
                 Conclua seu primeiro treino para registrar seus recordes de 1RM (Brzycki) aqui.

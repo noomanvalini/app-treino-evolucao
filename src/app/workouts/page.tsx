@@ -524,7 +524,7 @@ export default function WorkoutsPage() {
     <div className="min-h-screen bg-[#100F0F] text-[#f8fafc] pb-28">
       <AppHeader />
 
-      <main className="py-4 max-w-md mx-auto space-y-[18px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* Header + Create Button */}
         <section className="flex items-center justify-between gap-2">
           <div>
@@ -612,7 +612,7 @@ export default function WorkoutsPage() {
               <Loader2 className="w-6 h-6 animate-spin text-[#f59e0b]" />
             </div>
           ) : filteredSaved.length === 0 ? (
-            <div className="bg-[#151413] border border-dashed border-white/10 rounded-[14px] p-5 text-center space-y-2">
+            <div className="bg-[#151413] border border-dashed border-white/10 rounded-[16px] p-5 text-center space-y-2">
               <Bookmark className="w-6 h-6 text-[#64748b] mx-auto" />
               <p className="text-xs text-[#94a3b8]">
                 Nenhum treino salvo ainda. Escolha uma divisão abaixo ou monte um treino livre!
@@ -627,7 +627,7 @@ export default function WorkoutsPage() {
                     key={w.id}
                     type="button"
                     onClick={() => setSelectedSavedWorkout(w)}
-                    className="w-[210px] shrink-0 text-left bg-[#151413] hover:bg-[#1c1c13] border border-white/[0.08] rounded-[14px] p-[14px] flex flex-col justify-between gap-[10px] transition-colors"
+                    className="w-[210px] shrink-0 text-left bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] rounded-[16px] p-[14px] flex flex-col justify-between gap-[10px] transition-colors"
                   >
                     <div className="space-y-[6px]">
                       <div className="flex items-center justify-between">
@@ -698,7 +698,7 @@ export default function WorkoutsPage() {
                   }
                   setSelectedSplitIdx(0);
                 }}
-                className="w-full text-left bg-[#151413] hover:bg-[#1c1c13] border border-white/[0.08] hover:border-[#f59e0b]/40 rounded-[14px] p-[14px] flex items-center justify-between gap-3 transition-all active:scale-[0.99]"
+                className="w-full text-left bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] hover:border-[#f59e0b]/40 rounded-[16px] p-[14px] flex items-center justify-between gap-3 transition-all active:scale-[0.99]"
               >
                 <div className="flex items-center gap-[12px] min-w-0">
                   <div className="w-[40px] h-[40px] rounded-[10px] bg-black border border-white/[0.08] flex items-center justify-center shrink-0">
@@ -766,7 +766,7 @@ export default function WorkoutsPage() {
                         setSelectedCatalogItem(prog);
                         setSelectedSplitIdx(0);
                       }}
-                      className="w-[185px] shrink-0 text-left bg-[#151413] hover:bg-[#1c1c13] border border-white/[0.08] rounded-[14px] p-[14px] flex flex-col justify-between gap-[14px] transition-colors"
+                      className="w-[185px] shrink-0 text-left bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] rounded-[16px] p-[14px] flex flex-col justify-between gap-[14px] transition-colors"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase text-[#ffb95f] bg-[#f59e0b]/15 px-2 py-0.5 rounded-full">
@@ -870,7 +870,7 @@ export default function WorkoutsPage() {
                       {activeSplit.exercicios.map((ex, i) => (
                         <div
                           key={`${ex.nome}_${i}`}
-                          className="bg-[#151413] border border-white/[0.06] rounded-[10px] px-3 py-2.5 flex items-center justify-between gap-2.5"
+                          className="bg-[#151413] border border-white/[0.08] rounded-[10px] px-3 py-2.5 flex items-center justify-between gap-2.5"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <button
@@ -921,11 +921,11 @@ export default function WorkoutsPage() {
                       onClick={() => handleStartCatalogSplit(activeSplit)}
                       className="flex-1 bg-[#f8fafc] hover:bg-white min-h-[46px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
                     >
-                      <span className="font-heading font-semibold text-[#202017] text-[15px] tracking-[0.4px] uppercase">
+                      <span className="font-heading font-semibold text-[#100F0F] text-[15px] tracking-[0.4px] uppercase">
                         INICIAR TREINO {activeSplit.codigo}
                       </span>
                       <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                        <Play className="w-[14px] h-[14px] text-[#202017] fill-current ml-0.5" />
+                        <Play className="w-[14px] h-[14px] text-[#100F0F] fill-current ml-0.5" />
                       </span>
                     </button>
                   </div>
@@ -972,7 +972,7 @@ export default function WorkoutsPage() {
               {selectedSavedWorkout.exercises.map((ex, idx) => (
                 <div
                   key={`${ex.exerciseId}_${idx}`}
-                  className="bg-[#151413] border border-white/[0.06] rounded-[10px] px-3 py-2.5 flex items-center justify-between gap-2.5"
+                  className="bg-[#151413] border border-white/[0.08] rounded-[10px] px-3 py-2.5 flex items-center justify-between gap-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <button
@@ -1025,11 +1025,11 @@ export default function WorkoutsPage() {
                 }
                 className="flex-1 bg-[#f8fafc] hover:bg-white min-h-[46px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
               >
-                <span className="font-heading font-semibold text-[#202017] text-[15px] tracking-[0.4px] uppercase">
+                <span className="font-heading font-semibold text-[#100F0F] text-[15px] tracking-[0.4px] uppercase">
                   INICIAR ESTE TREINO
                 </span>
                 <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                  <Play className="w-[14px] h-[14px] text-[#202017] fill-current ml-0.5" />
+                  <Play className="w-[14px] h-[14px] text-[#100F0F] fill-current ml-0.5" />
                 </span>
               </button>
             </div>

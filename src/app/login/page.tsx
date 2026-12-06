@@ -153,7 +153,7 @@ export default function Login() {
 
   if (authLoading) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#0d1117] flex flex-col items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-[#100F0F] flex flex-col items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-[#f59e0b]" />
         <span className="mt-3 text-xs text-[#94a3b8]">Verificando sessão...</span>
       </div>
@@ -169,14 +169,14 @@ export default function Login() {
   // TELA INICIAL COM LOGIN (Figma Node 69:1990)
   // =========================================================================
   return (
-    <div className="fixed inset-0 z-50 bg-[#0d1117] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#100F0F] overflow-y-auto">
       {/* Full-bleed Background Photo in Cover Mode + Lighter Overlay */}
       <div
         aria-hidden
         className="fixed inset-0 pointer-events-none bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url('/images/BACKGROUND-ONBOARDING-TELA-INICIAL.jpg')` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-[rgba(13,17,23,0.45)] via-[rgba(13,17,23,0.18)] to-[rgba(13,17,23,0.75)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[rgba(16,15,15,0.45)] via-[rgba(16,15,15,0.18)] to-[rgba(16,15,15,0.78)]" />
       </div>
 
       <div className="relative min-h-full w-full max-w-[448px] mx-auto flex flex-col justify-between">
@@ -276,7 +276,7 @@ export default function Login() {
           AUTH BOTTOM-SHEET MODAL (E-mail Cadastro / Login / Esqueci Senha)
          ===================================================================== */}
       {modalMode !== 'closed' && (
-        <div className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.8)] flex items-end sm:items-center justify-center px-[12px] pb-[16px] pt-[24px] animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-end sm:items-center justify-center px-[12px] pb-[16px] pt-[24px] animate-in fade-in duration-200">
           <div className="bg-[#f4f4f0] rounded-[24px] shadow-[0px_20px_50px_-10px_rgba(0,0,0,0.85)] w-full max-w-[448px] overflow-hidden">
             {/* Top Amber Glow Line */}
             <div className="h-[4px] w-full bg-gradient-to-r from-[rgba(255,185,95,0.5)] via-[#ffb95f] to-[rgba(255,185,95,0.5)]" />

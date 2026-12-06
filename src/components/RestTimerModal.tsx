@@ -176,19 +176,19 @@ export default function RestTimerModal({
 
   // Full Overlay Modal
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-slate-card border border-border rounded-3xl p-6 shadow-2xl w-full max-w-sm text-center relative overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+      <div className="bg-[#151413] border border-white/[0.08] rounded-[24px] p-6 shadow-2xl w-full max-w-sm text-center relative overflow-hidden">
         {/* Subtle background glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 bg-lime-neon/10 blur-3xl pointer-events-none rounded-full" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 bg-[#f59e0b]/10 blur-3xl pointer-events-none rounded-full" />
 
         {/* Top Controls */}
         <div className="flex items-center justify-between mb-4 relative z-10">
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`p-2 rounded-xl border transition-colors ${
+            className={`p-2 rounded-[12px] border transition-colors ${
               soundEnabled
-                ? 'bg-lime-neon/10 border-lime-neon/30 text-lime-neon'
-                : 'bg-slate-card-light border-border text-slate-500'
+                ? 'bg-[#f59e0b]/15 border-[#f59e0b]/35 text-[#ffb95f]'
+                : 'bg-[#100F0F] border-white/[0.08] text-[#64748b]'
             }`}
             title={soundEnabled ? 'Som ativado' : 'Som mudo'}
           >
@@ -233,7 +233,7 @@ export default function RestTimerModal({
               cx="88"
               cy="88"
               r="76"
-              className="stroke-lime-neon transition-all duration-300 ease-out"
+              className={`${timeLeft === 0 ? 'stroke-[#d3e156]' : 'stroke-[#f59e0b]'} transition-all duration-300 ease-out`}
               strokeWidth="8"
               strokeDasharray={477}
               strokeDashoffset={477 - (477 * progressPct) / 100}
@@ -261,8 +261,8 @@ export default function RestTimerModal({
               onClick={() => setPreset(sec)}
               className={`py-1.5 px-2 rounded-xl text-xs font-bold border transition-all ${
                 totalSeconds === sec && timeLeft > 0
-                  ? 'bg-lime-neon text-slate-900 border-lime-neon shadow-md shadow-lime-neon/20'
-                  : 'bg-slate-card-light hover:bg-slate-card-light/80 text-slate-300 border-border'
+                  ? 'bg-[#f59e0b] text-[#100F0F] border-[#f59e0b] shadow-md shadow-[#f59e0b]/20'
+                  : 'bg-[#100F0F] hover:bg-white/[0.06] text-[#94a3b8] border-white/[0.08]'
               }`}
             >
               {sec}s

@@ -618,7 +618,7 @@ export default function InsightsPage() {
       {/* Global 3-Element Top App Bar (Logo + Streak + Profile Avatar) */}
       <AppHeader />
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px] print:max-w-full">
+      <main className="py-4 max-w-md mx-auto space-y-8 print:max-w-full">
         {/* SCREEN HEADER & PERIOD FILTER PILLS */}
         <section className="space-y-[12px]">
           <div className="space-y-[2px]">
@@ -663,7 +663,7 @@ export default function InsightsPage() {
             SEÇÃO 1: HERO CARD — CLIPZ COACH IA
            ================================================================= */}
         <section
-          className="relative overflow-hidden rounded-[14px] p-[16px] shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.3)] space-y-[14px] border border-white/[0.06] print:border-slate-300 print:shadow-none"
+          className="relative overflow-hidden rounded-[16px] p-[16px] shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.3)] space-y-[14px] border border-white/[0.08] print:border-slate-300 print:shadow-none"
           style={{
             backgroundImage:
               'linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.02) 100%), linear-gradient(180deg, rgb(16,11,2) 0%, rgb(21,20,19) 50%, rgb(16,11,2) 100%)',
@@ -786,7 +786,7 @@ export default function InsightsPage() {
         {/* =================================================================
             SEÇÃO 2: DISTRIBUIÇÃO DE VOLUME
            ================================================================= */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[14px] p-[16px] space-y-[14px] border border-white/[0.04]">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] space-y-[14px] border border-white/[0.08]">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-semibold text-[#f8fafc] text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
               DISTRIBUIÇÃO DE VOLUME
@@ -838,7 +838,7 @@ export default function InsightsPage() {
           </div>
 
           {/* Legend */}
-          <div className="pt-[4px] border-t border-white/[0.06] flex items-center justify-between text-[10px] text-[#94a3b8]">
+          <div className="pt-[4px] border-t border-white/[0.08] flex items-center justify-between text-[10px] text-[#94a3b8]">
             <div className="flex items-center gap-[6px]">
               <span className="w-[7px] h-[7px] rounded-full bg-[#d3e156]" />
               <span>Meta Atingida (&gt; 80%)</span>
@@ -853,7 +853,7 @@ export default function InsightsPage() {
         {/* =================================================================
             SEÇÃO 3: SOBRECARGA PROGRESSIVA (ESTIMATIVA 1RM)
            ================================================================= */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[14px] p-[16px] space-y-[12px] border border-white/[0.04]">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] space-y-[12px] border border-white/[0.08]">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-semibold text-[#f8fafc] text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
               SOBRECARGA PROGRESSIVA
@@ -956,7 +956,7 @@ export default function InsightsPage() {
         {/* =================================================================
             SEÇÃO 4: CARD BRANCO — CONSISTÊNCIA & SESSÕES
            ================================================================= */}
-        <section className="bg-[#f8fafc] rounded-[14px] p-[16px] space-y-[12px] shadow-md">
+        <section className="bg-[#f8fafc] rounded-[16px] p-[16px] space-y-[12px] shadow-md">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-semibold text-black text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
               CONSISTÊNCIA &amp; SESSÕES
@@ -1040,7 +1040,7 @@ export default function InsightsPage() {
         {/* =================================================================
             SEÇÃO 5: AÇÕES DO CICLO
            ================================================================= */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[14px] p-[16px] space-y-[10px] border border-white/[0.04] print:hidden">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] space-y-[10px] border border-white/[0.08] print:hidden">
           <h3 className="font-heading font-semibold text-[#f8fafc] text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
             AÇÕES DO CICLO
           </h3>
@@ -1051,11 +1051,11 @@ export default function InsightsPage() {
             onClick={handleOpenAiGoalsModal}
             className="w-full bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
           >
-            <span className="font-heading font-semibold text-[#202017] text-[16px] tracking-[0.4px] uppercase leading-[22px]">
+            <span className="font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase leading-[22px]">
               AJUSTAR METAS COM IA
             </span>
             <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-              <ArrowRight className="w-[15px] h-[15px] text-[#202017] stroke-[2.5]" />
+              <ArrowRight className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
             </span>
           </button>
 
@@ -1070,7 +1070,7 @@ export default function InsightsPage() {
           <button
             type="button"
             onClick={handleExportPdf}
-            className="w-full bg-black hover:bg-[#1c1c13] border border-white/25 min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
+            className="w-full bg-black hover:bg-white/[0.04] border border-white/25 min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
           >
             <span className="font-heading font-semibold text-[#f8fafc] text-[16px] tracking-[0.4px] uppercase leading-[22px]">
               EXPORTAR RELATÓRIO EM PDF
@@ -1084,7 +1084,7 @@ export default function InsightsPage() {
         {/* =================================================================
             SEÇÃO 6: HISTÓRICO DE ANÁLISES (Novo Padrão de Design)
            ================================================================= */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[14px] p-[16px] space-y-[12px] border border-white/[0.04]">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] space-y-[12px] border border-white/[0.08]">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-semibold text-[#f8fafc] text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
               HISTÓRICO DE ANÁLISES
@@ -1113,7 +1113,7 @@ export default function InsightsPage() {
                 return (
                   <div
                     key={itemKey}
-                    className="bg-black/80 rounded-[12px] overflow-hidden border border-white/[0.06] transition-all"
+                    className="bg-black/80 rounded-[12px] overflow-hidden border border-white/[0.08] transition-all"
                   >
                     <button
                       type="button"
@@ -1212,7 +1212,7 @@ export default function InsightsPage() {
          ===================================================================== */}
       {isAiGoalsModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-200 print:hidden"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-200 print:hidden"
           onClick={() => setIsAiGoalsModalOpen(false)}
         >
           <div
@@ -1331,7 +1331,7 @@ export default function InsightsPage() {
                 </div>
 
                 {/* Action 1: Deficit Muscle Volume Stepper */}
-                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.06] space-y-2.5">
+                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.08] space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -1379,7 +1379,7 @@ export default function InsightsPage() {
                 </div>
 
                 {/* Action 2: Sobrecarga Progressiva Toggle */}
-                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.06] space-y-2">
+                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.08] space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="block text-[13px] font-bold text-[#f8fafc]">
@@ -1420,7 +1420,7 @@ export default function InsightsPage() {
                 </div>
 
                 {/* Action 3: Densidade & Descanso Toggle */}
-                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.06] space-y-1.5">
+                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.08] space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="block text-[13px] font-bold text-[#f8fafc]">
@@ -1453,7 +1453,7 @@ export default function InsightsPage() {
                 </div>
 
                 {/* Action 4: Metas Antropométricas (30 dias) */}
-                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.06] space-y-2">
+                <div className="p-3.5 rounded-[12px] bg-[#151413] border border-white/[0.08] space-y-2">
                   <span className="block text-[13px] font-bold text-[#f8fafc]">
                     Metas Antropométricas (30 dias)
                   </span>

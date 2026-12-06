@@ -43,26 +43,26 @@ export default function InstallPWA() {
   if (!showBanner) return null;
 
   return (
-    <div className="bg-slate-card border-b border-border text-slate-100 px-4 py-3 flex items-center justify-between text-sm md:max-w-md mx-auto md:rounded-lg md:border md:mt-4 md:shadow-lg">
+    <div className="bg-[#151413] border-b border-white/[0.08] text-[#f8fafc] px-4 py-3 flex items-center justify-between text-sm md:max-w-md mx-auto md:rounded-[16px] md:border md:mt-4 md:shadow-lg">
       <div className="flex items-center gap-2">
-        <div className="p-1.5 rounded-lg bg-lime-neon/10 text-lime-neon flex items-center justify-center">
-          <ClipzBodyIcon className="h-4 w-4 text-lime-neon" />
+        <div className="p-1.5 rounded-[10px] bg-[#f59e0b]/15 text-[#ffb95f] flex items-center justify-center">
+          <ClipzBodyIcon className="h-4 w-4 text-[#ffb95f]" />
         </div>
         <div>
           <p className="font-semibold text-xs">Instalar ClipzBody</p>
-          <p className="text-[10px] text-slate-400">Instale no celular para usar offline e ter acesso rápido</p>
+          <p className="text-[10px] text-[#94a3b8]">Instale no celular para usar offline e ter acesso rápido</p>
         </div>
       </div>
       <div className="flex items-center gap-3">
         <button
           onClick={handleInstallClick}
-          className="bg-lime-neon hover:bg-lime-neon-hover text-slate-900 font-bold px-3 py-1 rounded-xl text-xs transition-colors"
+          className="bg-[#f59e0b] hover:bg-[#ffb95f] text-[#100F0F] font-bold px-3.5 py-1.5 rounded-full text-xs transition-colors"
         >
           Instalar
         </button>
         <button
           onClick={() => setShowBanner(false)}
-          className="text-slate-400 hover:text-slate-200"
+          className="text-[#94a3b8] hover:text-[#f8fafc]"
           aria-label="Fechar"
         >
           <X className="h-4 w-4" />

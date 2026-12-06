@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { usePalette } from '@/context/PaletteContext';
 import { 
   Sparkles, RefreshCw, Loader2, Trophy, AlertTriangle, Lightbulb, 
   Flame, Scale, Layers, Activity, TrendingUp, CheckCircle2, ChevronRight,
@@ -111,7 +110,6 @@ export default function WeeklyInsightsCard({
   const [loadingCache, setLoadingCache] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const { isContrast } = usePalette();
 
   const currentWeekKey = getWeekKey();
 
@@ -559,13 +557,7 @@ export default function WeeklyInsightsCard({
       : 'Registre seus treinos e medidas para receber sugestões personalizadas de volume, recuperação e progressão de carga.';
 
     return (
-      <div
-        className={`${
-          isContrast
-            ? 'bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))]'
-            : 'bg-[#202017]'
-        } rounded-[12px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] relative overflow-hidden transition-colors`}
-      >
+      <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] relative overflow-hidden transition-colors">
         <div className="absolute bg-[rgba(255,185,95,0.1)] blur-[40px] -left-[48px] -top-[48px] rounded-full w-[128px] h-[128px] pointer-events-none" />
 
         {/* Header */}
@@ -610,18 +602,18 @@ export default function WeeklyInsightsCard({
 
   // --- FULL VIEW (PAGE /INSIGHTS) ---
   return (
-    <div className="bg-slate-card border border-border rounded-2xl p-5 shadow-lg relative overflow-hidden space-y-4">
+    <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-5 shadow-lg relative overflow-hidden space-y-4">
       {/* Background Accent Glow */}
-      <div className="absolute top-0 right-0 w-48 h-48 bg-lime-neon/5 rounded-full blur-2xl pointer-events-none -mr-12 -mt-12" />
+      <div className="absolute top-0 right-0 w-48 h-48 bg-[#f59e0b]/5 rounded-full blur-2xl pointer-events-none -mr-12 -mt-12" />
 
       {/* Header */}
       <div className="flex items-center justify-between relative z-10">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-lime-neon/10 text-lime-neon border border-lime-neon/20">
+          <div className="p-2 rounded-[12px] bg-[#f59e0b]/15 text-[#ffb95f] border border-[#f59e0b]/25">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <span className="text-[9px] font-extrabold uppercase tracking-widest text-lime-neon block">
+            <span className="text-[9px] font-extrabold uppercase tracking-widest text-[#ffb95f] block">
               Coach IA ClipzBody
             </span>
             <h2 className="text-sm font-bold text-slate-100">Análise da Semana Atual</h2>

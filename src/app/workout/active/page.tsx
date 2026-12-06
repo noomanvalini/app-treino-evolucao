@@ -1441,7 +1441,7 @@ function ActiveWorkoutComponent() {
                 className={`${
                   isContrast
                     ? 'bg-[#ffb95f] hover:bg-[#f59e0b] text-[#151413]'
-                    : 'bg-[#d3e156] hover:bg-[#c2cf46] text-[#202017]'
+                    : 'bg-[#d3e156] hover:bg-[#c2cf46] text-[#100F0F]'
                 } font-heading font-semibold text-[16px] uppercase tracking-[0.4px] py-[12px] px-[16px] rounded-full flex items-center justify-center gap-[8px] transition-transform active:scale-[0.98]`}
               >
                 <Plus className="w-[16px] h-[16px] stroke-[2.5]" />
@@ -1517,7 +1517,7 @@ function ActiveWorkoutComponent() {
                         <h2 className="font-bold text-[#f8fafc] text-[15px] leading-[20px] truncate">
                           {ex.nomeExercicio}
                         </h2>
-                        <span className="bg-[#d3e156] text-[#202017] rounded-full w-[14px] h-[14px] flex items-center justify-center shrink-0">
+                        <span className="bg-[#d3e156] text-[#100F0F] rounded-full w-[14px] h-[14px] flex items-center justify-center shrink-0">
                           <Check className="w-[9px] h-[9px] stroke-[3]" />
                         </span>
                       </div>
@@ -1777,7 +1777,7 @@ function ActiveWorkoutComponent() {
                                 set.completed
                                   ? isContrast
                                     ? 'bg-[#ffb95f] text-[#151413] shadow-[0px_0px_5px_rgba(255,185,95,0.4)]'
-                                    : 'bg-[#d3e156] text-[#202017] shadow-[0px_0px_5px_rgba(211,225,86,0.35)]'
+                                    : 'bg-[#d3e156] text-[#100F0F] shadow-[0px_0px_5px_rgba(211,225,86,0.35)]'
                                   : 'bg-[#090d16] text-[#64748b] hover:text-[#f8fafc]'
                               }`}
                               title={set.completed ? 'Desmarcar série' : 'Concluir série'}
@@ -1856,7 +1856,7 @@ function ActiveWorkoutComponent() {
                               isSelected
                                 ? isContrast
                                   ? 'bg-[#1e91b1] text-white font-bold'
-                                  : 'bg-[#d3e156] text-[#202017] font-bold'
+                                  : 'bg-[#d3e156] text-[#100F0F] font-bold'
                                 : isContrast
                                 ? 'bg-white/70 text-[#11667e] hover:bg-white'
                                 : 'bg-[#202017] text-[#94a3b8] hover:text-[#f8fafc]'
@@ -2069,7 +2069,7 @@ function ActiveWorkoutComponent() {
                 onClick={handleStartWorkout}
                 className="bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[16px] pr-[8px] py-[8px] rounded-full shadow-[0px_8px_20px_-4px_rgba(255,255,255,0.08)] flex items-center justify-between w-full transition-transform active:scale-[0.98]"
               >
-                <span className="font-heading font-semibold text-[#202017] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
+                <span className="font-heading font-semibold text-[#100F0F] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
                   INICIAR TREINO
                 </span>
                 <span
@@ -2101,7 +2101,7 @@ function ActiveWorkoutComponent() {
                   disabled={isFinishing || completedSetsCount === 0}
                   className="bg-[#f8fafc] hover:bg-white disabled:opacity-50 flex-1 min-h-[48px] pl-[16px] pr-[8px] py-[8px] rounded-full shadow-[0px_8px_20px_-4px_rgba(255,255,255,0.08)] flex items-center justify-between transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-heading font-semibold text-[#202017] tracking-[0.45px] uppercase leading-[24px] whitespace-nowrap">
+                  <span className="font-heading font-semibold text-[#100F0F] tracking-[0.45px] uppercase leading-[24px] whitespace-nowrap">
                     {isFinishing ? (
                       <span className="text-[16px]">SALVANDO...</span>
                     ) : (
@@ -2160,7 +2160,7 @@ function ActiveWorkoutComponent() {
 
       {/* Modal: Add Exercise Selector (Restyled with New UI) */}
       {isAddExerciseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-4 shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.08)] shrink-0">
@@ -2287,7 +2287,7 @@ function ActiveWorkoutComponent() {
 
       {/* Discard Confirmation Modal */}
       {isDiscardConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-6 shadow-2xl w-full max-w-sm text-center space-y-4">
             <div className="w-12 h-12 rounded-[12px] bg-[#ff6e61]/10 text-[#ff6e61] flex items-center justify-center mx-auto">
               <AlertCircle className="h-6 w-6" />
@@ -2319,7 +2319,7 @@ function ActiveWorkoutComponent() {
 
       {/* Celebration & Summary Modal */}
       {isCelebrationOpen && completedWorkoutStats && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-6 shadow-2xl w-full max-w-sm text-center relative overflow-hidden space-y-5">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-32 bg-[#ffb95f]/15 blur-3xl pointer-events-none rounded-full" />
 
@@ -2385,7 +2385,7 @@ function ActiveWorkoutComponent() {
 
       {/* Modal: Exercise Demonstration (GIF + Descrição) */}
       {exerciseGuideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-5 shadow-2xl w-full max-w-sm flex flex-col max-h-[90vh] space-y-4">
             <div className="flex items-start justify-between border-b border-[rgba(255,255,255,0.08)] pb-3">
               <div className="space-y-0.5 pr-2 min-w-0">
@@ -2476,7 +2476,7 @@ function ActiveWorkoutComponent() {
 
       {/* Modal: Salvar Treino (Template) */}
       {isSaveTemplateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-5 shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col space-y-4 overflow-y-auto">
             <div className="flex items-start justify-between border-b border-[rgba(255,255,255,0.08)] pb-3">
               <div className="flex items-center gap-2.5">
@@ -2571,7 +2571,7 @@ function ActiveWorkoutComponent() {
 
       {/* Modal: Carregar Treino Salvo */}
       {isLoadTemplateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-5 shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col space-y-4 overflow-hidden">
             <div className="flex items-start justify-between border-b border-[rgba(255,255,255,0.08)] pb-3 shrink-0">
               <div className="flex items-center gap-2.5">

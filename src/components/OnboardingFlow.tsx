@@ -415,14 +415,14 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
   const currentStepNumber = step === 'objetivos' ? 1 : step === 'foco' ? 2 : step === 'medidas' ? 3 : 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0d1117] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#100F0F] overflow-y-auto">
       {/* Full-bleed Background Photo in Cover Mode + Lighter Overlay */}
       <div
         aria-hidden
         className="fixed inset-0 pointer-events-none bg-cover bg-center bg-no-repeat transition-all duration-500"
         style={{ backgroundImage: `url('${STEP_BACKGROUNDS[step]}')` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-[rgba(13,17,23,0.45)] via-[rgba(13,17,23,0.18)] to-[rgba(13,17,23,0.75)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[rgba(16,15,15,0.45)] via-[rgba(16,15,15,0.18)] to-[rgba(16,15,15,0.78)]" />
       </div>
 
       <div className="relative min-h-full w-full max-w-[448px] mx-auto flex flex-col">
@@ -552,11 +552,11 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
                   onClick={() => setStep('objetivos')}
                   className="w-full bg-[#f8fafc] hover:bg-white rounded-full min-h-[52px] pl-[20px] pr-[8px] py-[8px] flex items-center justify-between shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.5)] transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-heading font-semibold text-[#202017] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
+                  <span className="font-heading font-semibold text-[#100F0F] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
                     PERSONALIZAR MEU TREINO (2 MIN)
                   </span>
                   <span className="w-[36px] h-[36px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                    <ArrowRight className="w-[16px] h-[16px] text-[#202017] stroke-[2.5]" />
+                    <ArrowRight className="w-[16px] h-[16px] text-[#100F0F] stroke-[2.5]" />
                   </span>
                 </button>
 
@@ -618,8 +618,8 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
                           <span
                             className={`inline-block text-[10px] font-bold tracking-[0.5px] uppercase px-[8px] py-[2px] rounded-[4px] ${
                               isSelected
-                                ? 'bg-[#202017] text-[#f59e0b]'
-                                : 'bg-[#1c1c13] text-[#94a3b8]'
+                                ? 'bg-[#100F0F] text-[#f59e0b]'
+                                : 'bg-[#151413] text-[#94a3b8]'
                             }`}
                           >
                             {option.badge}
@@ -654,11 +654,11 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
                   onClick={() => setStep('foco')}
                   className="w-full bg-[#f8fafc] hover:bg-white rounded-full min-h-[52px] pl-[20px] pr-[8px] py-[8px] flex items-center justify-between shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.5)] transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-heading font-semibold text-[#202017] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
+                  <span className="font-heading font-semibold text-[#100F0F] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
                     AVANÇAR PARA PRÓXIMA ETAPA
                   </span>
                   <span className="w-[36px] h-[36px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                    <ArrowRight className="w-[16px] h-[16px] text-[#202017] stroke-[2.5]" />
+                    <ArrowRight className="w-[16px] h-[16px] text-[#100F0F] stroke-[2.5]" />
                   </span>
                 </button>
 
@@ -939,11 +939,11 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
                   onClick={() => setStep('medidas')}
                   className="w-full bg-[#f8fafc] hover:bg-white rounded-full min-h-[52px] pl-[20px] pr-[8px] py-[8px] flex items-center justify-between shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.5)] transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-heading font-semibold text-[#202017] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
+                  <span className="font-heading font-semibold text-[#100F0F] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
                     AVANÇAR PARA PRÓXIMA ETAPA
                   </span>
                   <span className="w-[36px] h-[36px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                    <ArrowRight className="w-[16px] h-[16px] text-[#202017] stroke-[2.5]" />
+                    <ArrowRight className="w-[16px] h-[16px] text-[#100F0F] stroke-[2.5]" />
                   </span>
                 </button>
 
@@ -1096,7 +1096,7 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
 
                       <div
                         className={`${
-                          activeCardKey === 'peso' ? 'bg-[rgba(245,158,11,0.9)]' : 'bg-[#2a2b21]'
+                          activeCardKey === 'peso' ? 'bg-[rgba(245,158,11,0.9)]' : 'bg-[#1e1d1b]'
                         } rounded-[8px] p-[4px] flex items-center gap-[6px] transition-colors`}
                       >
                         <button
@@ -1188,7 +1188,7 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
 
                               <div
                                 className={`${
-                                  isSelected ? 'bg-[rgba(245,158,11,0.9)]' : 'bg-[#2a2b21]'
+                                  isSelected ? 'bg-[rgba(245,158,11,0.9)]' : 'bg-[#1e1d1b]'
                                 } rounded-[6px] p-[3px] flex items-center gap-[3px] transition-colors`}
                               >
                                 <button
@@ -1244,14 +1244,14 @@ export default function OnboardingFlow({ initialName = '', onComplete }: Onboard
                   disabled={submitting}
                   className="w-full bg-[#f8fafc] hover:bg-white disabled:opacity-60 rounded-full min-h-[52px] pl-[20px] pr-[8px] py-[8px] flex items-center justify-between shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.5)] transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-heading font-semibold text-[#202017] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
+                  <span className="font-heading font-semibold text-[#100F0F] text-[17px] tracking-[0.45px] uppercase leading-[24px]">
                     {submitting ? 'CONFIGURANDO...' : 'CONCLUIR SETUP E INICIAR'}
                   </span>
                   <span className="w-[36px] h-[36px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
                     {submitting ? (
-                      <Loader2 className="w-[16px] h-[16px] text-[#202017] animate-spin" />
+                      <Loader2 className="w-[16px] h-[16px] text-[#100F0F] animate-spin" />
                     ) : (
-                      <ArrowRight className="w-[16px] h-[16px] text-[#202017] stroke-[2.5]" />
+                      <ArrowRight className="w-[16px] h-[16px] text-[#100F0F] stroke-[2.5]" />
                     )}
                   </span>
                 </button>

@@ -116,7 +116,7 @@ export default function StreakPage() {
     <div className="min-h-screen bg-[#100F0F] text-[#f8fafc] pb-28">
       <AppHeader />
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* Back + Title */}
         <section className="flex items-center gap-3">
           <button
@@ -138,7 +138,7 @@ export default function StreakPage() {
         </section>
 
         {/* Hero Streak Banner */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[16px] p-[16px] relative overflow-hidden space-y-4">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[16px] relative overflow-hidden space-y-4">
           <div
             aria-hidden
             className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#f59e0b]/15 blur-2xl pointer-events-none"
@@ -203,7 +203,7 @@ export default function StreakPage() {
         />
 
         {/* Selected Day Action */}
-        <section className="bg-[#151413] border border-white/[0.06] rounded-[14px] p-4 flex items-center justify-between gap-3">
+        <section className="bg-[#151413] border border-white/[0.08] rounded-[14px] p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Calendar className="w-4 h-4 text-[#f59e0b] shrink-0" />
             <div className="min-w-0">
@@ -244,11 +244,11 @@ export default function StreakPage() {
           onClick={() => router.push('/history')}
           className="w-full bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between shadow-lg transition-transform active:scale-[0.98]"
         >
-          <span className="font-heading font-semibold text-[#202017] text-[16px] tracking-[0.4px] uppercase">
+          <span className="font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase">
             VER HISTÓRICO COMPLETO DE TREINOS
           </span>
           <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-            <ArrowRight className="w-[15px] h-[15px] text-[#202017] stroke-[2.5]" />
+            <ArrowRight className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
           </span>
         </button>
       </main>

@@ -24,8 +24,8 @@ export default function Home() {
       <div className="flex flex-col items-center gap-4">
         <ClipzBodyBadge className="h-12 w-auto" priority />
         <p className="text-xs text-slate-400">Carregando evolução de treino...</p>
-        <div className="h-1.5 w-32 overflow-hidden rounded-full bg-slate-card">
-          <div className="h-full w-1/2 animate-infinite-loading rounded-full bg-lime-neon"></div>
+        <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[#151413] border border-white/[0.08]">
+          <div className="h-full w-1/2 animate-infinite-loading rounded-full bg-[#f59e0b]"></div>
         </div>
       </div>
     </div>

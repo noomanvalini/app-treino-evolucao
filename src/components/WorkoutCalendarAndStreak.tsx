@@ -129,7 +129,7 @@ export default function WorkoutCalendarAndStreak({
   const activeWeekDaysCount = weeklySequence.filter((w) => w.trained).length;
 
   return (
-    <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[16px] p-[16px] space-y-[14px]">
+    <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[16px] space-y-[14px]">
       {/* Month Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">
@@ -147,7 +147,7 @@ export default function WorkoutCalendarAndStreak({
             onClick={() =>
               onChangeMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))
             }
-            className="w-8 h-8 rounded-[8px] bg-black hover:bg-white/10 border border-white/[0.06] flex items-center justify-center text-[#94a3b8] hover:text-white transition-colors"
+            className="w-8 h-8 rounded-[8px] bg-black hover:bg-white/10 border border-white/[0.08] flex items-center justify-center text-[#94a3b8] hover:text-white transition-colors"
             aria-label="Mês anterior"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -157,7 +157,7 @@ export default function WorkoutCalendarAndStreak({
             onClick={() =>
               onChangeMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))
             }
-            className="w-8 h-8 rounded-[8px] bg-black hover:bg-white/10 border border-white/[0.06] flex items-center justify-center text-[#94a3b8] hover:text-white transition-colors"
+            className="w-8 h-8 rounded-[8px] bg-black hover:bg-white/10 border border-white/[0.08] flex items-center justify-center text-[#94a3b8] hover:text-white transition-colors"
             aria-label="Próximo mês"
           >
             <ChevronRight className="w-4 h-4" />
@@ -247,7 +247,7 @@ export default function WorkoutCalendarAndStreak({
                   className={`w-[32px] h-[32px] rounded-full flex items-center justify-center transition-colors ${
                     day.trained
                       ? 'bg-[#f59e0b] text-[#100F0F] shadow-[0_0_10px_rgba(245,158,11,0.35)]'
-                      : 'bg-black/75 border border-white/[0.06] text-[#64748b]'
+                      : 'bg-black/75 border border-white/[0.08] text-[#64748b]'
                   }`}
                 >
                   {day.trained ? (

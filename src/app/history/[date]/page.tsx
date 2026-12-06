@@ -340,7 +340,7 @@ export default function WorkoutDetailPage() {
     <div className="min-h-screen bg-[#100F0F] text-[#f8fafc] pb-28">
       <AppHeader />
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* Top Back + Session Header */}
         <section className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0">
@@ -376,7 +376,7 @@ export default function WorkoutDetailPage() {
         </section>
 
         {/* Session Metrics Card */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[14px] p-[14px] grid grid-cols-3 gap-2">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[14px] grid grid-cols-3 gap-2">
           <div className="bg-black/60 rounded-[10px] p-2.5">
             <span className="text-[9px] font-bold uppercase text-[#64748b] block">VOLUME</span>
             <span className="font-heading font-bold text-[18px] text-[#f8fafc]">
@@ -404,7 +404,7 @@ export default function WorkoutDetailPage() {
           </h2>
 
           {logs.length === 0 ? (
-            <div className="bg-[#151413] border border-white/[0.06] rounded-[14px] p-8 text-center space-y-2">
+            <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-8 text-center space-y-2">
               <Dumbbell className="w-8 h-8 text-[#64748b] mx-auto" />
               <p className="text-xs text-[#94a3b8]">
                 Nenhum exercício encontrado para esta data.
@@ -429,7 +429,7 @@ export default function WorkoutDetailPage() {
                 return (
                   <article
                     key={item.id}
-                    className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[14px] p-[14px] space-y-[12px]"
+                    className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[14px] space-y-[12px]"
                   >
                     {/* Header Row */}
                     <div className="flex items-start justify-between gap-2">
@@ -509,7 +509,7 @@ export default function WorkoutDetailPage() {
          ===================================================================== */}
       {editingItem && (
         <div
-          className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200"
+          className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200"
           onClick={() => setEditingItem(null)}
         >
           <div
@@ -544,7 +544,7 @@ export default function WorkoutDetailPage() {
                 return (
                   <div
                     key={s.setNumber}
-                    className="bg-[#151413] rounded-[14px] p-[10px] space-y-[8px]"
+                    className="bg-[#151413] rounded-[16px] p-[10px] space-y-[8px]"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-heading font-bold text-[#f59e0b] text-[13px] uppercase">

@@ -242,7 +242,7 @@ export default function Profile() {
     <div className="min-h-screen bg-[#100F0F] text-[#f8fafc] pb-28 -mx-4 px-4">
       <AppHeader />
 
-      <main className="pt-4 space-y-5">
+      <main className="pt-4 space-y-8">
         {/* Page Heading */}
         <div>
           <span className="text-[11px] font-bold uppercase tracking-[0.8px] text-[#ffb95f]">
@@ -532,14 +532,14 @@ export default function Profile() {
               disabled={submitting}
               className="w-full bg-[#f8fafc] hover:bg-white disabled:opacity-50 min-h-[48px] pl-[20px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98] mt-2"
             >
-              <span className="font-heading font-semibold text-[#202017] text-[15px] tracking-[0.4px] uppercase">
+              <span className="font-heading font-semibold text-[#100F0F] text-[15px] tracking-[0.4px] uppercase">
                 {submitting ? 'SALVANDO...' : 'SALVAR ALTERAÇÕES'}
               </span>
               <span className="w-[34px] h-[34px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
                 {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#202017]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#100F0F]" />
                 ) : (
-                  <Save className="h-4 w-4 text-[#202017]" />
+                  <Save className="h-4 w-4 text-[#100F0F]" />
                 )}
               </span>
             </button>

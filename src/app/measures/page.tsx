@@ -1238,7 +1238,7 @@ export default function MeasuresPage() {
       {/* Global 3-Element Top App Bar (omitted when embedded inside /evolution) */}
       {!isEmbedded && <AppHeader />}
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* 1. TOP HEADER & FAST ACTION (Figma Node 30:1501) */}
         <section className="flex items-start justify-between pt-[4px] w-full">
           <div className="flex flex-col items-start pr-[8px]">
@@ -1415,7 +1415,7 @@ export default function MeasuresPage() {
         </section>
 
         {/* 3. EVOLUTION GRAPH CARD: EVOLUÇÃO DE PESO (Figma Node 30:1580) */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] flex flex-col gap-[12px] w-full">
+        <section className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[16px] flex flex-col gap-[12px] w-full">
           <div className="flex items-center justify-between w-full">
             <div className="flex flex-col items-start">
               <h3 className="font-heading font-semibold text-[#f8fafc] text-[18px] tracking-[-0.18px] uppercase leading-[24px]">
@@ -1453,7 +1453,7 @@ export default function MeasuresPage() {
         <section className="space-y-[12px] pt-[4px]">
           {/* Date Selector Bar (Summary date dot weight dot IMC with Expand button) */}
           {measurements.length > 0 && (
-            <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[14px] p-[12px] space-y-[10px]">
+            <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[12px] space-y-[10px]">
               <div
                 onClick={() => setIsDateListExpanded(!isDateListExpanded)}
                 className="flex items-center justify-between w-full cursor-pointer select-none"
@@ -1638,7 +1638,7 @@ export default function MeasuresPage() {
           </div>
 
           {/* Circumference Items List with Expandable White Chart Cards (Figma Node 30:1646) */}
-          <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[8px] flex flex-col w-full">
+          <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[8px] flex flex-col w-full">
             {CIRCUMFERENCE_ITEMS.filter((item) => item.category === bodyCategoryTab).map(
               (item, idx) => {
                 const isExpanded = expandedMetricKey === item.key;
@@ -1932,7 +1932,7 @@ export default function MeasuresPage() {
         </section>
 
         {/* 6. CLIPZ AI • ANÁLISE BIOMÉTRICA CARD (Figma Node 30:1821) */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] rounded-[16px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1)] w-full">
+        <section className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-[16px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1)] w-full">
           <div className="flex items-start gap-[12px] w-full">
             <div className="bg-[rgba(238,152,0,0.2)] rounded-[12px] w-[32px] h-[32px] flex items-center justify-center shrink-0 mt-[2px]">
               <Sparkles className="w-[16px] h-[16px] text-[#ffb95f]" />
@@ -1999,7 +1999,7 @@ export default function MeasuresPage() {
             onClick={handleOpenNewModal}
             className="bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[16px] pr-[8px] py-[8px] rounded-full shadow-[0px_8px_20px_-4px_rgba(255,255,255,0.08)] flex items-center justify-between w-full transition-transform active:scale-[0.98]"
           >
-            <span className="font-heading font-semibold text-[#202017] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
+            <span className="font-heading font-semibold text-[#100F0F] text-[18px] tracking-[0.45px] uppercase leading-[24px]">
               REGISTRAR NOVAS MEDIDAS
             </span>
             <span className="bg-[#ffb95f] rounded-full w-[32px] h-[32px] shrink-0 flex items-center justify-center">
@@ -2024,7 +2024,7 @@ export default function MeasuresPage() {
           MODAL: NOVA AVALIAÇÃO / EDITAR AVALIAÇÃO (Figma Node 62:702)
          ===================================================================== */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 backdrop-blur-[12px] bg-[rgba(13,17,23,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] backdrop-blur-[12px] bg-[rgba(16,15,15,0.82)] flex items-center justify-center px-[12px] py-[20px] animate-in fade-in duration-200">
           <div className="bg-[#f4f4f0] rounded-[24px] shadow-[0px_20px_50px_-10px_rgba(0,0,0,0.85)] w-full max-w-[448px] max-h-[90vh] flex flex-col overflow-hidden relative">
             {/* Top Subtle Amber Glow Line (Figma Node 62:732) */}
             <div className="h-[4px] w-full bg-gradient-to-r from-[rgba(255,185,95,0.5)] via-[#ffb95f] to-[rgba(255,185,95,0.5)] shrink-0" />
@@ -2497,7 +2497,7 @@ export default function MeasuresPage() {
 
       {/* Modal - Confirm Delete Measurement */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
           <div className="bg-[#151413] border border-white/10 rounded-[16px] w-full max-w-sm p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-[#ff6e61]">
               <div className="p-2.5 rounded-full bg-[#ff6e61]/10">
@@ -2536,7 +2536,7 @@ export default function MeasuresPage() {
       {lightboxPhotoUrl && (
         <div
           onClick={() => setLightboxPhotoUrl(null)}
-          className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
         >
           <button
             type="button"

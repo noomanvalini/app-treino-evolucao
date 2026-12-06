@@ -598,7 +598,7 @@ export default function HistoryPage() {
     const visibleExercises = session.exercises.slice(0, 4);
 
     return (
-      <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[14px] p-[14px] space-y-[12px]">
+      <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[14px] space-y-[12px]">
         {/* Top Meta Row */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -697,7 +697,7 @@ export default function HistoryPage() {
           <button
             type="button"
             onClick={() => router.push(`/history/${session.dateKey}`)}
-            className="h-[34px] px-[14px] rounded-[8px] bg-black hover:bg-[#1c1c13] border border-white/[0.06] text-[#f8fafc] text-[12px] font-semibold flex items-center gap-1.5 transition-colors active:scale-95"
+            className="h-[34px] px-[14px] rounded-[8px] bg-black hover:bg-white/[0.04] border border-white/[0.08] text-[#f8fafc] text-[12px] font-semibold flex items-center gap-1.5 transition-colors active:scale-95"
           >
             <span>Detalhes</span>
             <ArrowRight className="w-[14px] h-[14px] text-[#ffb95f]" />
@@ -721,7 +721,7 @@ export default function HistoryPage() {
       {/* Global 3-Element Header (Logo + Streak + Profile Avatar) */}
       <AppHeader />
 
-      <main className="py-4 max-w-md mx-auto space-y-[16px]">
+      <main className="py-4 max-w-md mx-auto space-y-8">
         {/* PAGE TITLE & QUICK LOG BUTTON */}
         <section className="flex items-start justify-between gap-2">
           <div>
@@ -744,7 +744,7 @@ export default function HistoryPage() {
         </section>
 
         {/* VIEW TOGGLE TABS: Timeline / Lista vs Calendário (Pill Style) */}
-        <div className="grid grid-cols-2 p-[4px] rounded-full bg-[#151413] border border-white/[0.06]">
+        <div className="grid grid-cols-2 p-[4px] rounded-full bg-[#151413] border border-white/[0.08]">
           <button
             type="button"
             onClick={() => setViewMode('timeline')}
@@ -772,7 +772,7 @@ export default function HistoryPage() {
         </div>
 
         {/* MONTHLY SUMMARY METRIC BANNER */}
-        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.06] rounded-[14px] p-[14px] relative overflow-hidden">
+        <section className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-white/[0.08] rounded-[16px] p-[14px] relative overflow-hidden">
           <div className="flex items-center justify-between mb-[10px]">
             <span className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#f8fafc]">
               VOLUME DO MÊS • {monthlySummary.monthLabel}
@@ -865,7 +865,7 @@ export default function HistoryPage() {
 
             {/* Timeline Groups */}
             {groupedTimeline.length === 0 ? (
-              <div className="bg-[#151413] rounded-[14px] p-8 text-center space-y-3 border border-white/[0.05]">
+              <div className="bg-[#151413] rounded-[16px] p-8 text-center space-y-3 border border-white/[0.05]">
                 <Dumbbell className="w-8 h-8 text-[#64748b] mx-auto" />
                 <p className="text-xs text-[#94a3b8]">
                   Nenhum treino encontrado para este filtro.
@@ -940,11 +940,11 @@ export default function HistoryPage() {
                 onClick={() => router.push('/strength')}
                 className="w-full bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between shadow-lg transition-transform active:scale-[0.98]"
               >
-                <span className="font-heading font-semibold text-[#202017] text-[16px] tracking-[0.4px] uppercase">
+                <span className="font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase">
                   REGISTRAR TREINO MANUALMENTE
                 </span>
                 <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-[15px] h-[15px] text-[#202017] stroke-[2.5]" />
+                  <ArrowRight className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
                 </span>
               </button>
               <p className="text-[11px] text-[#64748b] max-w-[280px] mx-auto leading-snug">
@@ -979,7 +979,7 @@ export default function HistoryPage() {
               </div>
 
               {selectedDaySessions.length === 0 ? (
-                <div className="bg-[#151413] border border-white/[0.06] rounded-[14px] p-6 text-center space-y-2">
+                <div className="bg-[#151413] border border-white/[0.08] rounded-[16px] p-6 text-center space-y-2">
                   <Calendar className="w-7 h-7 text-[#64748b] mx-auto" />
                   <p className="text-xs text-[#94a3b8]">
                     Nenhum treino registrado nesta data.

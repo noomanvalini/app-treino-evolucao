@@ -26,7 +26,7 @@ function EvolutionContent() {
 
       <div className="pt-4 max-w-md mx-auto">
         {/* Top Switch Pill (Força | Medidas) — same pattern as History (Timeline | Calendário) */}
-        <div className="grid grid-cols-2 p-[4px] rounded-full bg-[#151413] border border-white/[0.06] mb-2">
+        <div className="grid grid-cols-2 p-[4px] rounded-full bg-[#151413] border border-white/[0.08] mb-4">
           <button
             type="button"
             onClick={() => setActiveTab('forca')}

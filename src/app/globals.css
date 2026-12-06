@@ -3,13 +3,13 @@
 :root {
   --background: #100F0F;
   --foreground: #F8FAFC;
-  --card: rgba(255, 255, 255, 0.05);
+  --card: #151413;
   --card-foreground: #F8FAFC;
   --border: rgba(255, 255, 255, 0.08);
 
   /* Radius tokens */
-  --radius-box: 14px;
-  --radius-btn: 8px;
+  --radius-card: 16px;
+  --radius-control: 12px;
 }
 
 @theme inline {
@@ -22,8 +22,8 @@
   /* Custom Accent Colors */
   --color-lime-neon: #D3E156;
   --color-lime-neon-hover: #E2ED72;
-  --color-slate-card: rgba(255, 255, 255, 0.05);
-  --color-slate-card-light: rgba(255, 255, 255, 0.08);
+  --color-slate-card: #151413;
+  --color-slate-card-light: rgba(255, 255, 255, 0.06);
   --color-danger: #FF6E61;
   --color-success: #D3E156;
   --color-amber-gold: #F59E0B;
@@ -33,19 +33,14 @@
   --font-heading: var(--font-heading), 'Oswald', sans-serif;
   --font-sans: var(--font-sans), 'Inter', sans-serif;
 
-  /* Custom Border Radius */
-  --radius-btn: 8px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 14px;
+  /* Standard Border Radius */
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 }
 
 .font-heading {
   font-family: var(--font-heading), 'Oswald', sans-serif;
-}
-
-button:not(.rounded-full):not([class*="rounded-none"]) {
-  border-radius: var(--radius-btn, 8px);
 }
 
 body {
