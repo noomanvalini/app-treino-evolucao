@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { useAuth, UserProfile } from '@/context/AuthContext';
 import AppHeader from '@/components/AppHeader';
 import BottomNavigation from '@/components/BottomNavigation';
@@ -45,8 +47,9 @@ const FOCO_LABELS: Record<NonNullable<UserProfile['focoMuscularGrupo']>, string>
 };
 
 export default function Profile() {
-  const { user, profile, loading: authLoading, updateProfile, logout } = useAuth();
+  const { user, profile, isPreviewMode, loading: authLoading, updateProfile, logout } = useAuth();
   const router = useRouter();
+  const [latestMeasuredWeight, setLatestMeasuredWeight] = useState<number | null>(null);
 
   // Form States
   const [idade, setIdade] = useState('');
@@ -158,6 +161,37 @@ export default function Profile() {
       }
     }
   }, [user, authLoading, profile, router]);
+
+  useEffect(() => {
+    if (!user || isPreviewMode || user.uid === 'preview_user_uid') return;
+    let cancelled = false;
+    async function loadLatestWeight() {
+      if (!user) return;
+      try {
+        const snap = await getDocs(
+          query(collection(db, 'body_measurements'), where('userId', '==', user.uid))
+        );
+        if (snap.empty || cancelled) return;
+        const items = snap.docs
+          .map((d) => d.data())
+          .sort((a, b) => {
+            const tA = a.data?.seconds ? a.data.seconds * 1000 : new Date(a.data).getTime();
+            const tB = b.data?.seconds ? b.data.seconds * 1000 : new Date(b.data).getTime();
+            return tB - tA;
+          });
+        const w = Number(items[0]?.pesoKg);
+        if (!isNaN(w) && w > 0 && !cancelled) {
+          setLatestMeasuredWeight(w);
+        }
+      } catch (err) {
+        console.error('Error loading latest weight for profile:', err);
+      }
+    }
+    loadLatestWeight();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isPreviewMode]);
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -370,7 +404,10 @@ export default function Profile() {
                 <Scale className="w-2.5 h-2.5" /> Peso
               </span>
               <span className="font-mono font-bold text-[14px] text-[#d3e156] mt-0.5 block">
-                {profile.pesoAtual ? profile.pesoAtual.toFixed(1) : '--'}{' '}
+                {(() => {
+                  const displayWeight = latestMeasuredWeight || profile.pesoAtual;
+                  return displayWeight ? Number(displayWeight).toFixed(1) : '--';
+                })()}{' '}
                 <span className="text-[10px] text-[#94a3b8] font-sans">kg</span>
               </span>
             </div>

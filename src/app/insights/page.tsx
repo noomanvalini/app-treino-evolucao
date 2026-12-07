@@ -218,10 +218,15 @@ export default function InsightsPage() {
       const measList: MeasurementDoc[] = [];
       measSnap.forEach((d) => {
         const data = d.data();
+        const pKg = Number(data.pesoKg) || 0;
+        const storedImc = Number(data.imcCalculado) || 0;
+        const alturaM = profile?.altura && profile.altura > 0 ? profile.altura / 100 : 0;
+        const resolvedImc =
+          storedImc > 0 ? storedImc : pKg > 0 && alturaM > 0 ? Number((pKg / (alturaM * alturaM)).toFixed(1)) : 0;
         measList.push({
           id: d.id,
-          pesoKg: Number(data.pesoKg) || 0,
-          imcCalculado: Number(data.imcCalculado) || 0,
+          pesoKg: pKg,
+          imcCalculado: resolvedImc,
           medidas: data.medidas || {},
           data: data.data,
         });

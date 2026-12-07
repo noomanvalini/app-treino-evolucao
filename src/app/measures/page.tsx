@@ -815,9 +815,16 @@ export default function MeasuresPage() {
           )
         : 0;
 
+    const computedImc =
+      Number(activeMeasurement.imcCalculado) > 0
+        ? Number(activeMeasurement.imcCalculado)
+        : activeMeasurement.pesoKg > 0 && alturaCm > 0
+        ? Number((activeMeasurement.pesoKg / Math.pow(alturaCm / 100, 2)).toFixed(1))
+        : 0;
+
     return {
       pesoKg: activeMeasurement.pesoKg,
-      imc: activeMeasurement.imcCalculado,
+      imc: computedImc,
       bfPct: comp.bfPct,
       leanMassKg: comp.leanMassKg,
       pesoDelta,

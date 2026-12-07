@@ -31,6 +31,7 @@ interface UserProfile {
   email: string;
   idade?: number;
   altura?: number;
+  pesoAtual?: number;
   pesoInicial?: number;
   weeklySetGoals?: {
     peito?: number;
@@ -362,7 +363,7 @@ export default function DashboardPage() {
         }
 
         // 2b. Measurements (sorted newest first)
-        const measuresQuery = query(collection(db, 'measures'), where('userId', '==', user.uid));
+        const measuresQuery = query(collection(db, 'body_measurements'), where('userId', '==', user.uid));
         const measuresSnap = await getDocs(measuresQuery);
 
         if (!measuresSnap.empty) {
@@ -706,8 +707,14 @@ export default function DashboardPage() {
   };
 
   // --- PHYSICAL SUMMARY HELPERS ---
-  const imcValue = latestMeasure?.imcCalculado || 0;
-  const pesoValue = latestMeasure?.pesoKg || profile?.pesoInicial || 0;
+  const pesoValue =
+    Number(latestMeasure?.pesoKg) || Number(profile?.pesoAtual) || Number(profile?.pesoInicial) || 0;
+  const imcValue =
+    Number(latestMeasure?.imcCalculado) > 0
+      ? Number(latestMeasure?.imcCalculado)
+      : pesoValue > 0 && profile?.altura && profile.altura > 0
+      ? Number((pesoValue / Math.pow(profile.altura / 100, 2)).toFixed(1))
+      : 0;
   const pesoDelta =
     latestMeasure && previousMonthMeasure
       ? Number((latestMeasure.pesoKg - previousMonthMeasure.pesoKg).toFixed(1))
@@ -1123,7 +1130,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-3 gap-[8px] w-full">
               {/* Peso (Figma Node 59:291) */}
               <Link
-                href="/measures"
+                href="/evolution?tab=medidas"
                 className={`${
                   isContrast
                     ? 'bg-black hover:bg-white/[0.06]'
@@ -1374,7 +1381,7 @@ export default function DashboardPage() {
           <WeeklyInsightsCard
             userId={user.uid}
             userName={profile.nome}
-            pesoAtual={latestMeasure?.pesoKg || profile.pesoInicial}
+            pesoAtual={pesoValue || undefined}
             userProfile={{
               idade: profile.idade,
               altura: profile.altura
