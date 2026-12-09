@@ -133,6 +133,9 @@ function ActiveWorkoutComponent() {
 
   // Interactive Focus Mode State (Executing -> Resting with Weight/Reps -> Next Set / Exercise Done)
   const [focusPhase, setFocusPhase] = useState<'executing' | 'resting' | 'exercise_done'>('executing');
+  const [currentSetSeconds, setCurrentSetSeconds] = useState(0);
+  const [activeSecondsTotal, setActiveSecondsTotal] = useState(0);
+  const [restSecondsTotal, setRestSecondsTotal] = useState(0);
   const [restingSetId, setRestingSetId] = useState<string | null>(null);
   const [restLogWeight, setRestLogWeight] = useState<string>('');
   const [restLogReps, setRestLogReps] = useState<string>('');
@@ -157,6 +160,8 @@ function ActiveWorkoutComponent() {
   const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
   const [completedWorkoutStats, setCompletedWorkoutStats] = useState<{
     durationSecs: number;
+    activeSecs: number;
+    restSecs: number;
     volumeKg: number;
     totalSets: number;
     exerciseCount: number;
@@ -625,6 +630,20 @@ function ActiveWorkoutComponent() {
     return () => clearInterval(interval);
   }, [isRestActive]);
 
+  // 3c. Per-set Timer + Active vs Rest Time Tracker
+  useEffect(() => {
+    if (!isWorkoutStarted || isTimerPaused || isWorkoutCompleted) return;
+    const interval = setInterval(() => {
+      if (focusPhase === 'executing') {
+        setCurrentSetSeconds((prev) => prev + 1);
+        setActiveSecondsTotal((prev) => prev + 1);
+      } else if (focusPhase === 'resting') {
+        setRestSecondsTotal((prev) => prev + 1);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isWorkoutStarted, isTimerPaused, isWorkoutCompleted, focusPhase]);
+
   const startInlineRestTimer = (durationSecs = restDuration) => {
     restEndTimeRef.current = Date.now() + durationSecs * 1000;
     setRestRemainingSecs(durationSecs);
@@ -905,6 +924,9 @@ function ActiveWorkoutComponent() {
     setIsWorkoutStarted(true);
     setIsTimerPaused(false);
     setElapsedSeconds(0);
+    setCurrentSetSeconds(0);
+    setActiveSecondsTotal(0);
+    setRestSecondsTotal(0);
     setFocusPhase('executing');
     setRestingSetId(null);
 
@@ -1010,7 +1032,10 @@ function ActiveWorkoutComponent() {
       restLogWeight.trim() === '' ? '' : Number(restLogWeight.replace(',', '.'));
     const parsedReps = restLogReps.trim() === '' ? '' : parseInt(restLogReps, 10);
 
-    let remainingIncompleteAfter = 0;
+    // Compute remaining incomplete sets synchronously BEFORE setExercises
+    const remainingIncompleteAfter = focusedExercise.sets.filter(
+      (s) => !s.completed && s.id !== targetSetId
+    ).length;
 
     setExercises((prev) =>
       prev.map((ex) => {
@@ -1031,13 +1056,13 @@ function ActiveWorkoutComponent() {
           }
           return { ...s, completed: true };
         });
-        remainingIncompleteAfter = updatedSets.filter((s) => !s.completed).length;
         return { ...ex, sets: updatedSets };
       })
     );
 
     handleSkipRestTimer();
     setRestingSetId(null);
+    setCurrentSetSeconds(0);
 
     if (remainingIncompleteAfter === 0) {
       setFocusPhase('exercise_done');
@@ -1065,12 +1090,14 @@ function ActiveWorkoutComponent() {
       )
     );
     setRestingSetId(null);
+    setCurrentSetSeconds(0);
     setFocusPhase('executing');
   };
 
   const handleFocusNextExercise = () => {
     handleSkipRestTimer();
     setRestingSetId(null);
+    setCurrentSetSeconds(0);
     if (nextQueuedExercise) {
       setActiveExerciseId(nextQueuedExercise.id);
       setFocusPhase('executing');
@@ -1223,6 +1250,8 @@ function ActiveWorkoutComponent() {
           sessionId: sessionId,
           title: workoutTitle,
           durationSeconds: finalDuration,
+          activeSeconds: activeSecondsTotal,
+          restSeconds: restSecondsTotal,
           totalVolumeKg: totalVolumeKg,
           completedSetsCount: completedSetsCount,
           exercisesCount: exercises.length,
@@ -1239,6 +1268,8 @@ function ActiveWorkoutComponent() {
 
       setCompletedWorkoutStats({
         durationSecs: finalDuration,
+        activeSecs: activeSecondsTotal,
+        restSecs: restSecondsTotal,
         volumeKg: totalVolumeKg,
         totalSets: completedSetsCount,
         exerciseCount: exercises.length
@@ -1725,7 +1756,7 @@ function ActiveWorkoutComponent() {
             <section className="bg-[#151413] border border-white/[0.08] rounded-[20px] p-5 space-y-5 shadow-2xl">
               {/* Top Meta Row: Exercise Index & Set Badge */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.8px] text-[#ffb95f]">
+                <span className="text-[10px] font-bold uppercase tracking-[0.8px] text-[#94a3b8]">
                   Exercício {focusedExerciseIndex + 1} de {exercises.length}
                 </span>
                 <span
@@ -1733,7 +1764,7 @@ function ActiveWorkoutComponent() {
                     isExerciseFinished
                       ? 'bg-[#d3e156]/15 text-[#d3e156] border border-[#d3e156]/30'
                       : focusPhase === 'resting'
-                      ? 'bg-[#f59e0b]/15 text-[#ffb95f] border border-[#f59e0b]/30'
+                      ? 'bg-white/[0.08] text-[#f8fafc] border border-white/[0.14]'
                       : 'bg-white/[0.06] text-[#f8fafc] border border-white/[0.08]'
                   }`}
                 >
@@ -1745,13 +1776,13 @@ function ActiveWorkoutComponent() {
                 </span>
               </div>
 
-              {/* Hero Timer Block */}
+              {/* Hero Timer Block (Resets to 00:00 each set; top header timer runs continuously) */}
               <div className="bg-[#100F0F] border border-white/[0.08] rounded-[16px] p-4 text-center space-y-2">
                 {focusPhase === 'resting' ? (
                   <>
                     <span
                       className={`text-[10px] font-bold uppercase tracking-[1px] block ${
-                        isRestFinished ? 'text-[#d3e156]' : 'text-[#ffb95f]'
+                        isRestFinished ? 'text-[#d3e156]' : 'text-[#94a3b8]'
                       }`}
                     >
                       {isRestFinished ? 'DESCANSO FINALIZADO!' : 'CRONÔMETRO DE DESCANSO'}
@@ -1766,7 +1797,7 @@ function ActiveWorkoutComponent() {
                     <div className="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden mt-2">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          isRestFinished ? 'bg-[#d3e156]' : 'bg-[#f59e0b]'
+                          isRestFinished ? 'bg-[#d3e156]' : 'bg-[#f8fafc]'
                         }`}
                         style={{ width: `${restProgressPct}%` }}
                       />
@@ -1789,7 +1820,7 @@ function ActiveWorkoutComponent() {
                       <button
                         type="button"
                         onClick={() => startInlineRestTimer(restDuration)}
-                        className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#ffb95f] text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                        className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#94a3b8] hover:text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" /> Reiniciar
                       </button>
@@ -1798,13 +1829,17 @@ function ActiveWorkoutComponent() {
                 ) : (
                   <>
                     <span className="text-[10px] font-bold uppercase tracking-[1px] text-[#94a3b8] block">
-                      {isExerciseFinished ? 'TEMPO DE TREINO' : 'EM EXECUÇÃO • TEMPO DE TREINO'}
+                      {isExerciseFinished
+                        ? 'SÉRIES CONCLUÍDAS'
+                        : `TEMPO DA SÉRIE ${activeSetNumber}`}
                     </span>
-                    <div className="font-mono font-bold text-[42px] leading-none tracking-tight text-[#f8fafc]">
-                      {formatTimerHud(elapsedSeconds)}
+                    <div className="font-mono font-bold text-[44px] leading-none tracking-tight text-[#f8fafc]">
+                      {isExerciseFinished
+                        ? formatTimerHud(elapsedSeconds)
+                        : formatRestTime(currentSetSeconds)}
                     </div>
                     <div className="flex items-center justify-center gap-2 pt-1">
-                      <span className="text-[11px] text-[#64748b]">Descanso padrão:</span>
+                      <span className="text-[11px] text-[#64748b]">Descanso:</span>
                       <div className="flex items-center gap-1">
                         {REST_PRESETS.map((p) => (
                           <button
@@ -1813,7 +1848,7 @@ function ActiveWorkoutComponent() {
                             onClick={() => setRestDuration(p.seconds)}
                             className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold transition-colors ${
                               restDuration === p.seconds
-                                ? 'bg-[#f59e0b] text-[#100F0F]'
+                                ? 'bg-[#f8fafc] text-[#100F0F]'
                                 : 'bg-white/[0.06] text-[#94a3b8] hover:text-white'
                             }`}
                           >
@@ -1833,7 +1868,7 @@ function ActiveWorkoutComponent() {
                   onClick={() => handleOpenExerciseGuide(focusedExercise)}
                   aria-label={`Ver execução de ${focusedExercise.nomeExercicio}`}
                   title="Ver execução (GIF)"
-                  className="w-[44px] h-[44px] rounded-[12px] bg-[#ffb95f]/15 hover:bg-[#ffb95f]/25 border border-[#ffb95f]/30 text-[#ffb95f] flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                  className="w-[44px] h-[44px] rounded-[12px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-[#f8fafc] flex items-center justify-center shrink-0 transition-transform active:scale-95"
                 >
                   <Play className="w-4 h-4 fill-current ml-0.5" />
                 </button>
@@ -1842,7 +1877,7 @@ function ActiveWorkoutComponent() {
                     {focusedExercise.nomeExercicio}
                   </h2>
                   <div className="flex items-center gap-2 text-[11px] text-[#94a3b8] mt-0.5">
-                    <span className="text-[#ffb95f] font-semibold">{focusedExercise.muscleGroup}</span>
+                    <span className="font-semibold text-[#cbd5e1]">{focusedExercise.muscleGroup}</span>
                     {past && (
                       <>
                         <span className="text-[#64748b]">•</span>
@@ -1868,9 +1903,9 @@ function ActiveWorkoutComponent() {
                         s.completed
                           ? 'bg-[#d3e156]/15 border-[#d3e156]/35 text-[#d3e156]'
                           : isCurrentResting
-                          ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#ffb95f]'
+                          ? 'bg-white/[0.1] border-white/30 text-[#f8fafc]'
                           : isCurrentExecuting
-                          ? 'bg-white/10 border-white/25 text-[#f8fafc]'
+                          ? 'bg-white/[0.08] border-white/25 text-[#f8fafc]'
                           : 'bg-[#100F0F] border-white/[0.06] text-[#64748b]'
                       }`}
                     >
@@ -1885,9 +1920,9 @@ function ActiveWorkoutComponent() {
 
               {/* RESTING PHASE: Weight & Reps Input for the Set Just Completed */}
               {focusPhase === 'resting' && (
-                <div className="bg-[#100F0F] border border-[#f59e0b]/35 rounded-[14px] p-4 space-y-3 animate-in fade-in duration-200">
+                <div className="bg-[#100F0F] border border-white/[0.12] rounded-[14px] p-4 space-y-3 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#ffb95f]">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#f8fafc]">
                       Registrar Série {activeSetNumber} realizada
                     </span>
                     <span className="text-[10px] text-[#64748b]">Ajuste o que você fez</span>
@@ -1905,7 +1940,7 @@ function ActiveWorkoutComponent() {
                         value={restLogWeight}
                         onChange={(e) => setRestLogWeight(e.target.value)}
                         placeholder="0"
-                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f59e0b] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
+                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f8fafc] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1918,7 +1953,7 @@ function ActiveWorkoutComponent() {
                         value={restLogReps}
                         onChange={(e) => setRestLogReps(e.target.value)}
                         placeholder="0"
-                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f59e0b] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
+                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f8fafc] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1927,7 +1962,7 @@ function ActiveWorkoutComponent() {
 
               {/* ACTION BUTTONS BY PHASE */}
               {isExerciseFinished ? (
-                /* STATE B: ALL SETS FINISHED -> 3 BUTTONS (Swap Circle + Próximo Exercício + "+ Repetição") */
+                /* STATE B: ALL SETS FINISHED -> 3 BUTTONS (Swap Circle + Próximo Exercício + "Repetição") */
                 <div className="space-y-3 pt-1">
                   {nextQueuedExercise ? (
                     <div className="bg-[#100F0F] border border-white/[0.08] rounded-[12px] px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -1939,7 +1974,7 @@ function ActiveWorkoutComponent() {
                           {nextQueuedExercise.nomeExercicio}
                         </span>
                       </div>
-                      <span className="text-[10px] font-semibold text-[#ffb95f] bg-[#f59e0b]/15 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[10px] font-semibold text-[#cbd5e1] bg-white/[0.06] px-2 py-0.5 rounded-full shrink-0">
                         {nextQueuedExercise.muscleGroup}
                       </span>
                     </div>
@@ -1958,7 +1993,7 @@ function ActiveWorkoutComponent() {
                       onClick={() => setIsSwapNextModalOpen(true)}
                       aria-label="Trocar próximo exercício"
                       title="Trocar próximo exercício"
-                      className="w-[48px] h-[48px] rounded-full bg-[#100F0F] hover:bg-white/[0.08] border border-white/[0.15] text-[#ffb95f] flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                      className="w-[48px] h-[48px] rounded-full bg-[#100F0F] hover:bg-white/[0.08] border border-white/[0.15] text-[#f8fafc] flex items-center justify-center shrink-0 transition-transform active:scale-95"
                     >
                       <ArrowLeftRight className="w-[18px] h-[18px]" />
                     </button>
@@ -1977,14 +2012,14 @@ function ActiveWorkoutComponent() {
                     </button>
                   </div>
 
-                  {/* Row 2: "+ Repetição" (adds and starts one more set of current exercise) */}
+                  {/* Row 2: "+ Repetição" (icon only, no duplicate "+") */}
                   <button
                     type="button"
                     onClick={handleFocusExtraSet}
-                    className="w-full py-2.5 px-4 rounded-full bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 border border-[#f59e0b]/35 text-[#ffb95f] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors active:scale-[0.99]"
+                    className="w-full py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-[#f8fafc] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors active:scale-[0.99]"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
-                    <span>+ Repetição</span>
+                    <span>Repetição</span>
                   </button>
                 </div>
               ) : (
@@ -3135,10 +3170,28 @@ function ActiveWorkoutComponent() {
             <div className="relative z-10 grid grid-cols-2 gap-2 text-center">
               <div className="bg-black rounded-[12px] p-3">
                 <span className="block text-[10px] uppercase font-bold text-[#64748b]">
-                  Duração
+                  Tempo Total
                 </span>
                 <span className="text-sm font-bold text-[#f8fafc] font-mono">
                   {formatTimerHud(completedWorkoutStats.durationSecs)}
+                </span>
+              </div>
+
+              <div className="bg-black rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Tempo Ativo
+                </span>
+                <span className="text-sm font-bold text-[#d3e156] font-mono">
+                  {formatTimerHud(completedWorkoutStats.activeSecs)}
+                </span>
+              </div>
+
+              <div className="bg-black rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Em Descanso
+                </span>
+                <span className="text-sm font-bold text-[#94a3b8] font-mono">
+                  {formatTimerHud(completedWorkoutStats.restSecs)}
                 </span>
               </div>
 
