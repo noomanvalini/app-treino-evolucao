@@ -257,9 +257,14 @@ function ActiveWorkoutComponent() {
                 const firstIncomplete = parsed.exercises.find((ex: ActiveExercise) =>
                   ex.sets.some((s) => !s.completed)
                 );
-                setActiveExerciseId(
-                  firstIncomplete ? firstIncomplete.id : parsed.exercises[0]?.id || null
-                );
+                const restoredActiveExId =
+                  parsed.activeExerciseId &&
+                  parsed.exercises.some((e: ActiveExercise) => e.id === parsed.activeExerciseId)
+                    ? parsed.activeExerciseId
+                    : firstIncomplete
+                    ? firstIncomplete.id
+                    : parsed.exercises[0]?.id || null;
+                setActiveExerciseId(restoredActiveExId);
 
                 if (typeof parsed.restDuration === 'number' && parsed.restDuration > 0) {
                   setRestDuration(parsed.restDuration);
@@ -287,6 +292,54 @@ function ActiveWorkoutComponent() {
                 } else {
                   lastResumeTimeRef.current = null;
                   setElapsedSeconds(acc);
+                }
+
+                // Restore Focus Mode phase, per-set timer, active/rest totals, and rest countdown
+                const restoredPhase: 'executing' | 'resting' | 'exercise_done' =
+                  parsed.focusPhase === 'resting' || parsed.focusPhase === 'exercise_done'
+                    ? parsed.focusPhase
+                    : 'executing';
+                setFocusPhase(restoredPhase);
+
+                const elapsedSinceSave = Math.max(0, diffFromSave);
+                const savedSetSecs =
+                  typeof parsed.currentSetSeconds === 'number' ? parsed.currentSetSeconds : 0;
+                const savedActiveSecs =
+                  typeof parsed.activeSecondsTotal === 'number' ? parsed.activeSecondsTotal : 0;
+                const savedRestSecs =
+                  typeof parsed.restSecondsTotal === 'number' ? parsed.restSecondsTotal : 0;
+
+                if (isStarted && !isPaused && restoredPhase === 'executing') {
+                  setCurrentSetSeconds(savedSetSecs + elapsedSinceSave);
+                  setActiveSecondsTotal(savedActiveSecs + elapsedSinceSave);
+                  setRestSecondsTotal(savedRestSecs);
+                } else if (isStarted && !isPaused && restoredPhase === 'resting') {
+                  setCurrentSetSeconds(savedSetSecs);
+                  setActiveSecondsTotal(savedActiveSecs);
+                  setRestSecondsTotal(savedRestSecs + elapsedSinceSave);
+                } else {
+                  setCurrentSetSeconds(savedSetSecs);
+                  setActiveSecondsTotal(savedActiveSecs);
+                  setRestSecondsTotal(savedRestSecs);
+                }
+
+                if (parsed.restingSetId) setRestingSetId(parsed.restingSetId);
+                if (typeof parsed.restLogWeight === 'string') setRestLogWeight(parsed.restLogWeight);
+                if (typeof parsed.restLogReps === 'string') setRestLogReps(parsed.restLogReps);
+
+                if (parsed.isRestActive && typeof parsed.restEndTime === 'number') {
+                  const remaining = Math.max(0, Math.ceil((parsed.restEndTime - now) / 1000));
+                  setRestRemainingSecs(remaining);
+                  if (remaining > 0) {
+                    restEndTimeRef.current = parsed.restEndTime;
+                    setIsRestActive(true);
+                  } else {
+                    restEndTimeRef.current = null;
+                    setIsRestActive(false);
+                  }
+                } else if (restoredPhase === 'resting') {
+                  setRestRemainingSecs(0);
+                  setIsRestActive(false);
                 }
 
                 setIsInitialized(true);
@@ -688,6 +741,16 @@ function ActiveWorkoutComponent() {
         isTimerPaused,
         isWorkoutStarted,
         restDuration,
+        activeExerciseId,
+        focusPhase,
+        currentSetSeconds,
+        activeSecondsTotal,
+        restSecondsTotal,
+        restingSetId,
+        restLogWeight,
+        restLogReps,
+        isRestActive,
+        restEndTime: restEndTimeRef.current,
         isCompleted: false,
         lastSavedAt: Date.now(),
         exercises
@@ -704,9 +767,69 @@ function ActiveWorkoutComponent() {
     isTimerPaused,
     isWorkoutStarted,
     restDuration,
+    activeExerciseId,
+    focusPhase,
+    currentSetSeconds,
+    activeSecondsTotal,
+    restSecondsTotal,
+    restingSetId,
+    restLogWeight,
+    restLogReps,
+    isRestActive,
     exercises,
     isWorkoutCompleted
   ]);
+
+  // 4b. Prevent accidental Pull-to-Refresh gesture & warn on unload while workout is active
+  useEffect(() => {
+    if (!isWorkoutStarted || isWorkoutCompleted) return;
+
+    let touchStartY = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const currentY = e.touches[0].clientY;
+      const isPullingDown = currentY - touchStartY > 0;
+      if (isPullingDown && window.scrollY <= 0) {
+        // Allow scrolling inside inner overflow containers (modals/lists)
+        let el = e.target as HTMLElement | null;
+        while (el && el !== document.body) {
+          const style = window.getComputedStyle(el);
+          if (
+            (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+            el.scrollTop > 0
+          ) {
+            return;
+          }
+          el = el.parentElement;
+        }
+        e.preventDefault();
+      }
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isFinishedRef.current) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isWorkoutStarted, isWorkoutCompleted]);
 
   // Helper: format duration hh:mm:ss or mm:ss
   const formatTimerHud = (totalSecs: number) => {
