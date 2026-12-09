@@ -142,6 +142,7 @@ function ActiveWorkoutComponent() {
   const [isSwapNextModalOpen, setIsSwapNextModalOpen] = useState(false);
   const [swapSearch, setSwapSearch] = useState('');
   const [showFullChecklistInFocus, setShowFullChecklistInFocus] = useState(false);
+  const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
 
   // Add Exercise Modal State
   const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
@@ -1102,7 +1103,7 @@ function ActiveWorkoutComponent() {
       setActiveExerciseId(nextQueuedExercise.id);
       setFocusPhase('executing');
     } else {
-      handleFinishWorkout();
+      setIsFinishModalOpen(true);
     }
   };
 
@@ -1265,16 +1266,8 @@ function ActiveWorkoutComponent() {
       }
 
       setExercises([]);
-
-      setCompletedWorkoutStats({
-        durationSecs: finalDuration,
-        activeSecs: activeSecondsTotal,
-        restSecs: restSecondsTotal,
-        volumeKg: totalVolumeKg,
-        totalSets: completedSetsCount,
-        exerciseCount: exercises.length
-      });
-      setIsCelebrationOpen(true);
+      setIsFinishModalOpen(false);
+      router.replace('/dashboard');
     } catch (err) {
       console.error('Error saving finished workout:', err);
       isFinishedRef.current = false;
@@ -1461,129 +1454,130 @@ function ActiveWorkoutComponent() {
 
   return (
     <div
-      className={`min-h-screen ${
-        isContrast ? 'bg-[#100F0F]' : 'bg-[#100F0F]'
-      } text-[#f8fafc] pb-48 transition-colors`}
+      className={`min-h-screen bg-[#100F0F] text-[#f8fafc] ${
+        isWorkoutStarted ? 'pb-12' : 'pb-36'
+      } transition-colors`}
     >
-      {/* TOP WORKOUT HUD (STICKY CONTEXT - Figma Node 30:1395, without minimize icon) */}
-      <header
-        className={`sticky top-0 z-30 -mx-4 -mt-6 backdrop-blur-[24px] ${
-          isContrast ? 'bg-[rgba(14,15,7,0.95)]' : 'bg-[rgba(13,17,23,0.95)]'
-        } px-[16px] py-[12px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]`}
-      >
+      {/* TOP WORKOUT HUD (STICKY CONTEXT) */}
+      <header className="sticky top-0 z-30 -mx-4 -mt-6 backdrop-blur-[24px] bg-[#100F0F]/95 border-b border-white/[0.08] px-[16px] py-[12px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1)]">
         <div className="max-w-md mx-auto flex flex-col gap-[10px]">
-          <div className="flex items-center justify-between w-full gap-2">
-            {/* Title + Edit Pencil + Live Monospace Timer */}
-            <div className="flex flex-col gap-[2px] items-start min-w-0 flex-1">
-              <div className="flex items-center gap-[6px] w-full">
-                {isEditingTitle ? (
-                  <input
-                    ref={titleInputRef}
-                    type="text"
-                    value={workoutTitle}
-                    onChange={(e) => setWorkoutTitle(e.target.value)}
-                    onBlur={() => setIsEditingTitle(false)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') setIsEditingTitle(false);
-                    }}
-                    className={`${
-                      isContrast
-                        ? 'bg-[#151413] border-[#ffb95f]/50'
-                        : 'bg-[#202017] border-[#d3e156]/50'
-                    } text-[#f8fafc] font-bold text-[15px] leading-[20px] px-2 py-0.5 rounded-[6px] border focus:outline-none w-full max-w-[240px]`}
-                    autoFocus
-                  />
-                ) : (
-                  <h1
-                    onClick={() => setIsEditingTitle(true)}
-                    className="font-bold text-[#f8fafc] text-[15px] leading-[20px] truncate cursor-pointer"
-                  >
-                    {workoutTitle}
-                  </h1>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditingTitle(true);
-                    setTimeout(() => titleInputRef.current?.focus(), 20);
-                  }}
-                  className="text-[#64748b] hover:text-[#f8fafc] transition-colors shrink-0 p-0.5"
-                  title="Editar nome do treino"
-                >
-                  <Pencil className="w-[12px] h-[12px]" />
-                </button>
-              </div>
-
-              {/* Live Monospace Tabular Timer (Figma Node 30:1408) */}
-              <div className="flex items-center gap-[6px]">
+          {isWorkoutStarted ? (
+            /* ACTIVE WORKOUT HEADER: Timer + Pausar + Finalizar (No workout title clutter) */
+            <div className="flex items-center justify-between w-full gap-2">
+              <div className="flex items-center gap-2">
                 <span className="relative flex w-[8px] h-[8px] shrink-0">
-                  {isWorkoutStarted && !isTimerPaused && (
+                  {!isTimerPaused && (
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d3e156] opacity-75" />
                   )}
                   <span
                     className={`relative inline-flex rounded-full w-[8px] h-[8px] ${
-                      isWorkoutStarted
-                        ? isTimerPaused
-                          ? 'bg-[#f59e0b]'
-                          : 'bg-[#d3e156]'
-                        : 'bg-[#64748b]'
+                      isTimerPaused ? 'bg-[#f59e0b]' : 'bg-[#d3e156]'
                     }`}
                   />
                 </span>
-                <span
-                  className={`font-mono font-bold text-[12px] tracking-[0.6px] leading-[16px] ${
-                    isContrast ? 'text-[#ffb95f]' : 'text-[#effe6f]'
-                  }`}
-                >
+                <span className="font-mono font-bold text-[18px] tracking-[0.5px] leading-none text-[#f8fafc]">
                   {formatTimerHud(elapsedSeconds)}
                 </span>
-                {isWorkoutStarted && (
-                  <button
-                    type="button"
-                    onClick={handleTogglePause}
-                    className="text-[#64748b] hover:text-[#f8fafc] transition-colors"
-                    title={isTimerPaused ? 'Retomar cronômetro' : 'Pausar cronômetro'}
-                  >
-                    {isTimerPaused ? (
-                      <Play className="w-[11px] h-[11px] text-[#d3e156] fill-current" />
-                    ) : (
-                      <Pause className="w-[11px] h-[11px]" />
-                    )}
-                  </button>
-                )}
               </div>
-            </div>
 
-            {/* Right Action: Descartar (Figma Node 30:1416) */}
-            <div className="flex items-center gap-2 shrink-0">
-              {!isWorkoutStarted && exercises.length > 0 && (
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={handleOpenSaveTemplateModal}
-                  className={`${
-                    isContrast
-                      ? 'bg-[#151413] hover:bg-[#1c1c13] text-[#ffb95f]'
-                      : 'bg-[#202017] hover:bg-[#2a2b21] text-[#d3e156]'
-                  } px-[8px] py-[4px] rounded-[4px] font-semibold text-[12px] leading-[16px] transition-colors flex items-center gap-1`}
-                  title="Salvar esta ficha de treino"
+                  onClick={handleTogglePause}
+                  className="bg-[#151413] hover:bg-white/[0.08] border border-white/[0.12] px-3 py-1.5 rounded-full font-semibold text-[12px] text-[#f8fafc] flex items-center gap-1.5 transition-colors"
                 >
-                  <Bookmark className="w-3 h-3" />
-                  <span>Salvar</span>
+                  {isTimerPaused ? (
+                    <>
+                      <Play className="w-3 h-3 fill-current text-[#d3e156]" />
+                      <span>Retomar</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="w-3 h-3" />
+                      <span>Pausar</span>
+                    </>
+                  )}
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsDiscardConfirmOpen(true)}
-                className={`${
-                  isContrast
-                    ? 'bg-[#151413] hover:bg-[#1c1c13]'
-                    : 'bg-[#202017] hover:bg-[#2a2b21]'
-                } px-[8px] py-[4px] rounded-[4px] font-semibold text-[#ff6e61] text-[12px] leading-[16px] transition-colors`}
-              >
-                Descartar
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFinishModalOpen(true)}
+                  className="bg-[#f8fafc] hover:bg-white px-3.5 py-1.5 rounded-full font-semibold text-[12px] text-[#100F0F] transition-colors"
+                >
+                  Finalizar
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            /* PREPARATION HEADER: Editable Workout Title + Timer + Salvar + Descartar */
+            <div className="flex items-center justify-between w-full gap-2">
+              <div className="flex flex-col gap-[2px] items-start min-w-0 flex-1">
+                <div className="flex items-center gap-[6px] w-full">
+                  {isEditingTitle ? (
+                    <input
+                      ref={titleInputRef}
+                      type="text"
+                      value={workoutTitle}
+                      onChange={(e) => setWorkoutTitle(e.target.value)}
+                      onBlur={() => setIsEditingTitle(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') setIsEditingTitle(false);
+                      }}
+                      className="bg-[#151413] border-[#f59e0b]/50 text-[#f8fafc] font-bold text-[15px] leading-[20px] px-2 py-0.5 rounded-[6px] border focus:outline-none w-full max-w-[240px]"
+                      autoFocus
+                    />
+                  ) : (
+                    <h1
+                      onClick={() => setIsEditingTitle(true)}
+                      className="font-bold text-[#f8fafc] text-[15px] leading-[20px] truncate cursor-pointer"
+                    >
+                      {workoutTitle}
+                    </h1>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditingTitle(true);
+                      setTimeout(() => titleInputRef.current?.focus(), 20);
+                    }}
+                    className="text-[#64748b] hover:text-[#f8fafc] transition-colors shrink-0 p-0.5"
+                    title="Editar nome do treino"
+                  >
+                    <Pencil className="w-[12px] h-[12px]" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-[6px]">
+                  <span className="relative flex w-[8px] h-[8px] shrink-0">
+                    <span className="relative inline-flex rounded-full w-[8px] h-[8px] bg-[#64748b]" />
+                  </span>
+                  <span className="font-mono font-bold text-[12px] tracking-[0.6px] leading-[16px] text-[#94a3b8]">
+                    {formatTimerHud(elapsedSeconds)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {exercises.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleOpenSaveTemplateModal}
+                    className="bg-[#151413] hover:bg-white/[0.06] border border-white/[0.08] text-[#f8fafc] px-[8px] py-[4px] rounded-[6px] font-semibold text-[12px] leading-[16px] transition-colors flex items-center gap-1"
+                    title="Salvar esta ficha de treino"
+                  >
+                    <Bookmark className="w-3 h-3" />
+                    <span>Salvar</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsDiscardConfirmOpen(true)}
+                  className="bg-[#151413] hover:bg-white/[0.06] border border-white/[0.08] px-[8px] py-[4px] rounded-[6px] font-semibold text-[#ff6e61] text-[12px] leading-[16px] transition-colors"
+                >
+                  Descartar
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Workout Progress Bar (Figma Node 30:1418) */}
           <div className="flex flex-col gap-[4px] w-full">
@@ -1921,11 +1915,10 @@ function ActiveWorkoutComponent() {
               {/* RESTING PHASE: Weight & Reps Input for the Set Just Completed */}
               {focusPhase === 'resting' && (
                 <div className="bg-[#100F0F] border border-white/[0.12] rounded-[14px] p-4 space-y-3 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#f8fafc]">
-                      Registrar Série {activeSetNumber} realizada
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#f8fafc] block">
+                      Registro da série {activeSetNumber} realizada
                     </span>
-                    <span className="text-[10px] text-[#64748b]">Ajuste o que você fez</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -2790,8 +2783,8 @@ function ActiveWorkoutComponent() {
         </div>
       )}
 
-      {/* STICKY BOTTOM CONTROLS & REST DOCK (Figma Node 30:1427) */}
-      {exercises.length > 0 && (
+      {/* STICKY BOTTOM CONTROLS (Only shown in Preparation Mode before clicking Iniciar Treino) */}
+      {!isWorkoutStarted && exercises.length > 0 && (
         <footer
           className={`fixed bottom-0 left-0 right-0 z-40 backdrop-blur-[12px] bg-gradient-to-t ${
             isContrast
@@ -3139,6 +3132,115 @@ function ActiveWorkoutComponent() {
                 className="flex-1 py-2.5 rounded-full bg-[#ff6e61] hover:opacity-90 text-white text-xs font-bold transition-opacity"
               >
                 Sim, Descartar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Finish Workout Pop-up (Salvar treino / Descartar treino) */}
+      {isFinishModalOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-200"
+          onClick={() => !isFinishing && setIsFinishModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#151413] border border-white/[0.08] rounded-[20px] p-6 shadow-2xl w-full max-w-sm text-center relative overflow-hidden space-y-5"
+          >
+            <button
+              type="button"
+              disabled={isFinishing}
+              onClick={() => setIsFinishModalOpen(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#94a3b8] hover:text-white flex items-center justify-center transition-colors"
+              title="Continuar treinando"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="space-y-1 pt-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#94a3b8]">
+                Resumo da Sessão
+              </span>
+              <h2 className="font-heading font-bold text-2xl uppercase text-[#f8fafc]">
+                Finalizar Treino?
+              </h2>
+              <p className="text-xs text-[#94a3b8]">
+                Escolha se deseja salvar os registros deste treino ou descartá-lo.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="bg-[#100F0F] border border-white/[0.06] rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Tempo Total
+                </span>
+                <span className="text-sm font-bold text-[#f8fafc] font-mono">
+                  {formatTimerHud(elapsedSeconds)}
+                </span>
+              </div>
+
+              <div className="bg-[#100F0F] border border-white/[0.06] rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Tempo Ativo
+                </span>
+                <span className="text-sm font-bold text-[#d3e156] font-mono">
+                  {formatTimerHud(activeSecondsTotal)}
+                </span>
+              </div>
+
+              <div className="bg-[#100F0F] border border-white/[0.06] rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Em Descanso
+                </span>
+                <span className="text-sm font-bold text-[#94a3b8] font-mono">
+                  {formatTimerHud(restSecondsTotal)}
+                </span>
+              </div>
+
+              <div className="bg-[#100F0F] border border-white/[0.06] rounded-[12px] p-3">
+                <span className="block text-[10px] uppercase font-bold text-[#64748b]">
+                  Séries Concluídas
+                </span>
+                <span className="text-sm font-bold text-[#f8fafc] font-mono">
+                  {completedSetsCount}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                disabled={isFinishing || completedSetsCount === 0}
+                onClick={handleFinishWorkout}
+                className="w-full py-3 rounded-full bg-[#f8fafc] hover:bg-white disabled:opacity-50 text-[#100F0F] font-heading font-semibold text-[16px] uppercase tracking-[0.4px] transition-all active:scale-95 flex items-center justify-center gap-2"
+              >
+                {isFinishing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Salvando...</span>
+                  </>
+                ) : (
+                  <span>Salvar treino</span>
+                )}
+              </button>
+
+              {completedSetsCount === 0 && (
+                <p className="text-[11px] text-[#94a3b8]">
+                  Conclua ao menos 1 série para poder salvar o treino.
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={isFinishing}
+                onClick={() => {
+                  setIsFinishModalOpen(false);
+                  handleDiscardWorkout();
+                }}
+                className="w-full py-2.5 rounded-full bg-[#ff6e61]/15 hover:bg-[#ff6e61]/25 border border-[#ff6e61]/30 text-[#ff6e61] font-semibold text-xs transition-colors"
+              >
+                Descartar treino
               </button>
             </div>
           </div>
