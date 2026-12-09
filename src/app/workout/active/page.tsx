@@ -34,7 +34,12 @@ import {
   FolderDown,
   Save,
   Trophy,
-  Pencil
+  Pencil,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  RotateCcw
 } from 'lucide-react';
 
 interface WorkoutSet {
@@ -125,6 +130,15 @@ function ActiveWorkoutComponent() {
   const [isRestActive, setIsRestActive] = useState(false);
   const [restRemainingSecs, setRestRemainingSecs] = useState(90);
   const restEndTimeRef = useRef<number | null>(null);
+
+  // Interactive Focus Mode State (Executing -> Resting with Weight/Reps -> Next Set / Exercise Done)
+  const [focusPhase, setFocusPhase] = useState<'executing' | 'resting' | 'exercise_done'>('executing');
+  const [restingSetId, setRestingSetId] = useState<string | null>(null);
+  const [restLogWeight, setRestLogWeight] = useState<string>('');
+  const [restLogReps, setRestLogReps] = useState<string>('');
+  const [isSwapNextModalOpen, setIsSwapNextModalOpen] = useState(false);
+  const [swapSearch, setSwapSearch] = useState('');
+  const [showFullChecklistInFocus, setShowFullChecklistInFocus] = useState(false);
 
   // Add Exercise Modal State
   const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
@@ -891,11 +905,226 @@ function ActiveWorkoutComponent() {
     setIsWorkoutStarted(true);
     setIsTimerPaused(false);
     setElapsedSeconds(0);
+    setFocusPhase('executing');
+    setRestingSetId(null);
 
     const firstIncomplete = exercises.find((ex) => ex.sets.some((s) => !s.completed));
     if (firstIncomplete) {
       setActiveExerciseId(firstIncomplete.id);
+    } else if (exercises[0]) {
+      setActiveExerciseId(exercises[0].id);
+      setFocusPhase('exercise_done');
     }
+  };
+
+  // --- REORDER EXERCISES IN PREPARATION MODE ---
+  const handleMoveExercise = (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= exercises.length) return;
+    setExercises((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIdx, 0, moved);
+      return next;
+    });
+  };
+
+  // --- INTERACTIVE FOCUS MODE HELPERS & HANDLERS ---
+  const focusedExercise =
+    exercises.find((e) => e.id === activeExerciseId) ||
+    exercises.find((e) => e.sets.some((s) => !s.completed)) ||
+    exercises[0] ||
+    null;
+
+  const focusedExerciseIndex = focusedExercise
+    ? exercises.findIndex((e) => e.id === focusedExercise.id)
+    : -1;
+
+  const nextQueuedExercise = (() => {
+    if (!focusedExercise) return null;
+    // First look after the current exercise for an incomplete one
+    for (let i = focusedExerciseIndex + 1; i < exercises.length; i++) {
+      if (exercises[i].sets.some((s) => !s.completed)) return exercises[i];
+    }
+    // Otherwise wrap around to any earlier incomplete exercise
+    for (let i = 0; i < focusedExerciseIndex; i++) {
+      if (exercises[i].sets.some((s) => !s.completed)) return exercises[i];
+    }
+    return null;
+  })();
+
+  const handleFocusStartRest = () => {
+    if (!focusedExercise) return;
+    const targetSet = focusedExercise.sets.find((s) => !s.completed);
+    if (!targetSet) {
+      setFocusPhase('exercise_done');
+      return;
+    }
+
+    // Smart pre-fill from current set, last completed set in this exercise, or historical cache
+    const completedInEx = focusedExercise.sets.filter((s) => s.completed);
+    const lastCompleted = completedInEx[completedInEx.length - 1];
+    const past = latestLogsCache[focusedExercise.exerciseId];
+
+    const initialWeight =
+      targetSet.cargaKg !== '' && targetSet.cargaKg !== undefined
+        ? String(targetSet.cargaKg)
+        : lastCompleted && lastCompleted.cargaKg !== ''
+        ? String(lastCompleted.cargaKg)
+        : past?.cargaKg
+        ? String(past.cargaKg)
+        : '';
+
+    const initialReps =
+      targetSet.reps !== '' && targetSet.reps !== undefined
+        ? String(targetSet.reps)
+        : lastCompleted && lastCompleted.reps !== ''
+        ? String(lastCompleted.reps)
+        : past?.reps
+        ? String(past.reps)
+        : '';
+
+    setRestingSetId(targetSet.id);
+    setRestLogWeight(initialWeight);
+    setRestLogReps(initialReps);
+    setFocusPhase('resting');
+    startInlineRestTimer(restDuration);
+  };
+
+  const handleFocusContinue = () => {
+    if (!focusedExercise) return;
+
+    const targetSetId =
+      focusPhase === 'resting' && restingSetId
+        ? restingSetId
+        : focusedExercise.sets.find((s) => !s.completed)?.id;
+
+    if (!targetSetId) {
+      handleSkipRestTimer();
+      setRestingSetId(null);
+      setFocusPhase('exercise_done');
+      return;
+    }
+
+    const parsedWeight =
+      restLogWeight.trim() === '' ? '' : Number(restLogWeight.replace(',', '.'));
+    const parsedReps = restLogReps.trim() === '' ? '' : parseInt(restLogReps, 10);
+
+    let remainingIncompleteAfter = 0;
+
+    setExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.id !== focusedExercise.id) return ex;
+        const updatedSets = ex.sets.map((s) => {
+          if (s.id !== targetSetId) return s;
+          if (focusPhase === 'resting') {
+            return {
+              ...s,
+              cargaKg:
+                typeof parsedWeight === 'number' && !isNaN(parsedWeight)
+                  ? parsedWeight
+                  : s.cargaKg,
+              reps:
+                typeof parsedReps === 'number' && !isNaN(parsedReps) ? parsedReps : s.reps,
+              completed: true
+            };
+          }
+          return { ...s, completed: true };
+        });
+        remainingIncompleteAfter = updatedSets.filter((s) => !s.completed).length;
+        return { ...ex, sets: updatedSets };
+      })
+    );
+
+    handleSkipRestTimer();
+    setRestingSetId(null);
+
+    if (remainingIncompleteAfter === 0) {
+      setFocusPhase('exercise_done');
+    } else {
+      setFocusPhase('executing');
+    }
+  };
+
+  const handleFocusExtraSet = () => {
+    if (!focusedExercise) return;
+    const lastSet = focusedExercise.sets[focusedExercise.sets.length - 1];
+    const past = latestLogsCache[focusedExercise.exerciseId];
+    const newSet: WorkoutSet = {
+      id: `set_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      setNumber: focusedExercise.sets.length + 1,
+      cargaKg: lastSet?.cargaKg ?? past?.cargaKg ?? '',
+      reps: lastSet?.reps ?? past?.reps ?? '',
+      completed: false,
+      previousRef: lastSet?.previousRef || (past ? `${past.cargaKg}kg × ${past.reps}` : undefined)
+    };
+
+    setExercises((prev) =>
+      prev.map((ex) =>
+        ex.id === focusedExercise.id ? { ...ex, sets: [...ex.sets, newSet] } : ex
+      )
+    );
+    setRestingSetId(null);
+    setFocusPhase('executing');
+  };
+
+  const handleFocusNextExercise = () => {
+    handleSkipRestTimer();
+    setRestingSetId(null);
+    if (nextQueuedExercise) {
+      setActiveExerciseId(nextQueuedExercise.id);
+      setFocusPhase('executing');
+    } else {
+      handleFinishWorkout();
+    }
+  };
+
+  const handleSelectNextFromWorkout = (targetExId: string) => {
+    if (!focusedExercise) return;
+    setExercises((prev) => {
+      const currentIdx = prev.findIndex((e) => e.id === focusedExercise.id);
+      const targetIdx = prev.findIndex((e) => e.id === targetExId);
+      if (currentIdx === -1 || targetIdx === -1) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(targetIdx, 1);
+      const insertAt = targetIdx < currentIdx ? currentIdx : currentIdx + 1;
+      next.splice(insertAt, 0, moved);
+      return next;
+    });
+    setIsSwapNextModalOpen(false);
+    setSwapSearch('');
+  };
+
+  const handleSelectNextFromCatalog = (catalogEx: AvailableExercise) => {
+    if (!focusedExercise) return;
+    const guide = getExerciseGuide({ id: catalogEx.id, name: catalogEx.nomeExercicio });
+    const past = latestLogsCache[catalogEx.id];
+    const newInstance: ActiveExercise = {
+      id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      exerciseId: catalogEx.id,
+      nomeExercicio: catalogEx.nomeExercicio,
+      muscleGroup: catalogEx.muscleGroup || guide.muscleGroup || 'Geral',
+      thumbnailUrl: catalogEx.thumbnailUrl || guide.thumbnailUrl || '',
+      gifUrl: catalogEx.gifUrl || guide.gifUrl || '',
+      description: catalogEx.description || guide.description || '',
+      sets: Array.from({ length: 3 }, (_, idx) => ({
+        id: `set_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+        setNumber: idx + 1,
+        cargaKg: past ? past.cargaKg : '',
+        reps: past ? past.reps : '',
+        completed: false,
+        previousRef: past ? `${past.cargaKg}kg × ${past.reps}` : undefined
+      }))
+    };
+
+    setExercises((prev) => {
+      const currentIdx = prev.findIndex((e) => e.id === focusedExercise.id);
+      const next = [...prev];
+      next.splice(currentIdx + 1, 0, newInstance);
+      return next;
+    });
+    setIsSwapNextModalOpen(false);
+    setSwapSearch('');
   };
 
   const handleTogglePause = () => {
@@ -1467,9 +1696,387 @@ function ActiveWorkoutComponent() {
           </div>
         )}
 
-        {/* EXERCISE LIST STACK (Figma Node 30:1221 - 3 Smart Visual States) */}
+        {/* ===================================================================
+            INTERACTIVE FOCUS PLAYER (Shown when workout is started)
+           =================================================================== */}
+        {isWorkoutStarted && focusedExercise && (() => {
+          const completedSetsInFocused = focusedExercise.sets.filter((s) => s.completed);
+          const nextIncompleteSet = focusedExercise.sets.find((s) => !s.completed);
+          const restingSet =
+            restingSetId ? focusedExercise.sets.find((s) => s.id === restingSetId) : null;
+          const activeSetNumber =
+            focusPhase === 'resting' && restingSet
+              ? restingSet.setNumber
+              : nextIncompleteSet
+              ? nextIncompleteSet.setNumber
+              : focusedExercise.sets.length;
+          const isExerciseFinished =
+            focusPhase === 'exercise_done' ||
+            (focusPhase !== 'resting' && !nextIncompleteSet);
+          const isRestFinished =
+            focusPhase === 'resting' && (!isRestActive || restRemainingSecs <= 0);
+          const restProgressPct =
+            restDuration > 0
+              ? Math.max(0, Math.min(100, ((restDuration - restRemainingSecs) / restDuration) * 100))
+              : 100;
+          const past = latestLogsCache[focusedExercise.exerciseId];
+
+          return (
+            <section className="bg-[#151413] border border-white/[0.08] rounded-[20px] p-5 space-y-5 shadow-2xl">
+              {/* Top Meta Row: Exercise Index & Set Badge */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.8px] text-[#ffb95f]">
+                  Exercício {focusedExerciseIndex + 1} de {exercises.length}
+                </span>
+                <span
+                  className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                    isExerciseFinished
+                      ? 'bg-[#d3e156]/15 text-[#d3e156] border border-[#d3e156]/30'
+                      : focusPhase === 'resting'
+                      ? 'bg-[#f59e0b]/15 text-[#ffb95f] border border-[#f59e0b]/30'
+                      : 'bg-white/[0.06] text-[#f8fafc] border border-white/[0.08]'
+                  }`}
+                >
+                  {isExerciseFinished
+                    ? `Concluído • ${focusedExercise.sets.length}/${focusedExercise.sets.length} séries`
+                    : focusPhase === 'resting'
+                    ? `Descanso • Série ${activeSetNumber}/${focusedExercise.sets.length}`
+                    : `Série ${activeSetNumber} de ${focusedExercise.sets.length}`}
+                </span>
+              </div>
+
+              {/* Hero Timer Block */}
+              <div className="bg-[#100F0F] border border-white/[0.08] rounded-[16px] p-4 text-center space-y-2">
+                {focusPhase === 'resting' ? (
+                  <>
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-[1px] block ${
+                        isRestFinished ? 'text-[#d3e156]' : 'text-[#ffb95f]'
+                      }`}
+                    >
+                      {isRestFinished ? 'DESCANSO FINALIZADO!' : 'CRONÔMETRO DE DESCANSO'}
+                    </span>
+                    <div
+                      className={`font-mono font-bold text-[46px] leading-none tracking-tight ${
+                        isRestFinished ? 'text-[#d3e156]' : 'text-[#f8fafc]'
+                      }`}
+                    >
+                      {formatRestTime(restRemainingSecs)}
+                    </div>
+                    <div className="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden mt-2">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          isRestFinished ? 'bg-[#d3e156]' : 'bg-[#f59e0b]'
+                        }`}
+                        style={{ width: `${restProgressPct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-center gap-2 pt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleAddRestSeconds(15)}
+                        className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#94a3b8] hover:text-white text-[11px] font-mono font-semibold transition-colors"
+                      >
+                        +15s
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddRestSeconds(30)}
+                        className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#94a3b8] hover:text-white text-[11px] font-mono font-semibold transition-colors"
+                      >
+                        +30s
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startInlineRestTimer(restDuration)}
+                        className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#ffb95f] text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <RotateCcw className="w-3 h-3" /> Reiniciar
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[10px] font-bold uppercase tracking-[1px] text-[#94a3b8] block">
+                      {isExerciseFinished ? 'TEMPO DE TREINO' : 'EM EXECUÇÃO • TEMPO DE TREINO'}
+                    </span>
+                    <div className="font-mono font-bold text-[42px] leading-none tracking-tight text-[#f8fafc]">
+                      {formatTimerHud(elapsedSeconds)}
+                    </div>
+                    <div className="flex items-center justify-center gap-2 pt-1">
+                      <span className="text-[11px] text-[#64748b]">Descanso padrão:</span>
+                      <div className="flex items-center gap-1">
+                        {REST_PRESETS.map((p) => (
+                          <button
+                            key={p.seconds}
+                            type="button"
+                            onClick={() => setRestDuration(p.seconds)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold transition-colors ${
+                              restDuration === p.seconds
+                                ? 'bg-[#f59e0b] text-[#100F0F]'
+                                : 'bg-white/[0.06] text-[#94a3b8] hover:text-white'
+                            }`}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Current Exercise Header with Left GIF Play Button */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleOpenExerciseGuide(focusedExercise)}
+                  aria-label={`Ver execução de ${focusedExercise.nomeExercicio}`}
+                  title="Ver execução (GIF)"
+                  className="w-[44px] h-[44px] rounded-[12px] bg-[#ffb95f]/15 hover:bg-[#ffb95f]/25 border border-[#ffb95f]/30 text-[#ffb95f] flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                >
+                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-heading font-bold text-[#f8fafc] text-[20px] leading-[24px] uppercase truncate">
+                    {focusedExercise.nomeExercicio}
+                  </h2>
+                  <div className="flex items-center gap-2 text-[11px] text-[#94a3b8] mt-0.5">
+                    <span className="text-[#ffb95f] font-semibold">{focusedExercise.muscleGroup}</span>
+                    {past && (
+                      <>
+                        <span className="text-[#64748b]">•</span>
+                        <span className="font-mono">
+                          Última: {past.cargaKg}kg × {past.reps}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Completed Sets Pills Strip */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {focusedExercise.sets.map((s) => {
+                  const isCurrentResting = focusPhase === 'resting' && restingSetId === s.id;
+                  const isCurrentExecuting =
+                    focusPhase === 'executing' && nextIncompleteSet?.id === s.id;
+                  return (
+                    <span
+                      key={s.id}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border ${
+                        s.completed
+                          ? 'bg-[#d3e156]/15 border-[#d3e156]/35 text-[#d3e156]'
+                          : isCurrentResting
+                          ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#ffb95f]'
+                          : isCurrentExecuting
+                          ? 'bg-white/10 border-white/25 text-[#f8fafc]'
+                          : 'bg-[#100F0F] border-white/[0.06] text-[#64748b]'
+                      }`}
+                    >
+                      S{s.setNumber}
+                      {s.completed && s.cargaKg !== '' && s.reps !== ''
+                        ? ` • ${s.cargaKg}kg×${s.reps}`
+                        : ''}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {/* RESTING PHASE: Weight & Reps Input for the Set Just Completed */}
+              {focusPhase === 'resting' && (
+                <div className="bg-[#100F0F] border border-[#f59e0b]/35 rounded-[14px] p-4 space-y-3 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#ffb95f]">
+                      Registrar Série {activeSetNumber} realizada
+                    </span>
+                    <span className="text-[10px] text-[#64748b]">Ajuste o que você fez</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-1">
+                        Peso (kg)
+                      </label>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.5"
+                        value={restLogWeight}
+                        onChange={(e) => setRestLogWeight(e.target.value)}
+                        placeholder="0"
+                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f59e0b] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#94a3b8] mb-1">
+                        Repetições
+                      </label>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={restLogReps}
+                        onChange={(e) => setRestLogReps(e.target.value)}
+                        placeholder="0"
+                        className="w-full h-[46px] bg-[#151413] border border-white/[0.12] focus:border-[#f59e0b] rounded-[12px] px-3 text-center font-mono font-bold text-[18px] text-[#f8fafc] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ACTION BUTTONS BY PHASE */}
+              {isExerciseFinished ? (
+                /* STATE B: ALL SETS FINISHED -> 3 BUTTONS (Swap Circle + Próximo Exercício + "+ Repetição") */
+                <div className="space-y-3 pt-1">
+                  {nextQueuedExercise ? (
+                    <div className="bg-[#100F0F] border border-white/[0.08] rounded-[12px] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
+                          Próximo na fila
+                        </span>
+                        <span className="block text-[13px] font-bold text-[#f8fafc] truncate">
+                          {nextQueuedExercise.nomeExercicio}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-[#ffb95f] bg-[#f59e0b]/15 px-2 py-0.5 rounded-full shrink-0">
+                        {nextQueuedExercise.muscleGroup}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="bg-[#d3e156]/10 border border-[#d3e156]/30 rounded-[12px] px-3.5 py-2.5 text-center">
+                      <span className="text-[12px] font-bold text-[#d3e156]">
+                        Todos os exercícios da ficha foram concluídos!
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Row 1: Left Circular Swap Button + Highlight "Próximo Exercício" */}
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsSwapNextModalOpen(true)}
+                      aria-label="Trocar próximo exercício"
+                      title="Trocar próximo exercício"
+                      className="w-[48px] h-[48px] rounded-full bg-[#100F0F] hover:bg-white/[0.08] border border-white/[0.15] text-[#ffb95f] flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                    >
+                      <ArrowLeftRight className="w-[18px] h-[18px]" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleFocusNextExercise}
+                      className="flex-1 bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
+                    >
+                      <span className="font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase">
+                        {nextQueuedExercise ? 'PRÓXIMO EXERCÍCIO' : 'FINALIZAR TREINO'}
+                      </span>
+                      <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
+                        <ArrowRight className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Row 2: "+ Repetição" (adds and starts one more set of current exercise) */}
+                  <button
+                    type="button"
+                    onClick={handleFocusExtraSet}
+                    className="w-full py-2.5 px-4 rounded-full bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 border border-[#f59e0b]/35 text-[#ffb95f] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors active:scale-[0.99]"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                    <span>+ Repetição</span>
+                  </button>
+                </div>
+              ) : (
+                /* STATE A: EXECUTING OR RESTING -> 2 BUTTONS ("Iniciar Descanso" + "Continuar") */
+                <div className="space-y-2.5 pt-1">
+                  {focusPhase === 'executing' ? (
+                    <>
+                      {/* Highlighted "Iniciar Descanso" */}
+                      <button
+                        type="button"
+                        onClick={handleFocusStartRest}
+                        className="w-full bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between transition-transform active:scale-[0.98]"
+                      >
+                        <span className="font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase">
+                          INICIAR DESCANSO
+                        </span>
+                        <span className="w-[32px] h-[32px] rounded-full bg-[#ffb95f] flex items-center justify-center shrink-0">
+                          <Clock className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
+                        </span>
+                      </button>
+
+                      {/* Lower-emphasis "Continuar" */}
+                      <button
+                        type="button"
+                        onClick={handleFocusContinue}
+                        className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-[#100F0F] hover:bg-white/[0.06] border border-white/[0.12] text-[#94a3b8] hover:text-[#f8fafc] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <span>Continuar sem descanso</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* "Continuar": Low emphasis while rest is running -> Filled Highlight when rest finishes! */}
+                      <button
+                        type="button"
+                        onClick={handleFocusContinue}
+                        className={
+                          isRestFinished
+                            ? 'w-full bg-[#f8fafc] hover:bg-white min-h-[48px] pl-[18px] pr-[8px] py-[8px] rounded-full flex items-center justify-between shadow-[0_0_24px_rgba(211,225,86,0.25)] transition-all active:scale-[0.98]'
+                            : 'w-full min-h-[46px] px-5 py-2.5 rounded-full bg-[#100F0F] hover:bg-white/[0.06] border border-white/[0.14] text-[#94a3b8] hover:text-[#f8fafc] font-heading font-semibold text-[15px] tracking-[0.4px] uppercase flex items-center justify-center gap-2 transition-all'
+                        }
+                      >
+                        <span
+                          className={
+                            isRestFinished
+                              ? 'font-heading font-semibold text-[#100F0F] text-[16px] tracking-[0.4px] uppercase'
+                              : ''
+                          }
+                        >
+                          CONTINUAR
+                        </span>
+                        {isRestFinished ? (
+                          <span className="w-[32px] h-[32px] rounded-full bg-[#d3e156] flex items-center justify-center shrink-0">
+                            <ArrowRight className="w-[15px] h-[15px] text-[#100F0F] stroke-[2.5]" />
+                          </span>
+                        ) : (
+                          <ArrowRight className="w-4 h-4" />
+                        )}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })()}
+
+        {/* Toggle Full Checklist during Focus Mode */}
+        {isWorkoutStarted && exercises.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowFullChecklistInFocus((prev) => !prev)}
+            className="w-full py-2.5 px-4 rounded-[12px] bg-[#151413] border border-white/[0.08] text-[12px] font-semibold text-[#94a3b8] hover:text-[#f8fafc] flex items-center justify-between transition-colors"
+          >
+            <span>
+              {showFullChecklistInFocus
+                ? 'Ocultar lista completa da ficha'
+                : `Ver / editar ficha completa (${completedSetsCount}/${totalSetsCount} séries)`}
+            </span>
+            <ChevronRight
+              className={`w-4 h-4 transition-transform ${
+                showFullChecklistInFocus ? 'rotate-90' : ''
+              }`}
+            />
+          </button>
+        )}
+
+        {/* EXERCISE LIST STACK (Always visible in prep mode; collapsible during Focus Mode) */}
+        {(!isWorkoutStarted || showFullChecklistInFocus) && (
         <div className="flex flex-col gap-[16px] w-full">
-          {exercises.map((ex) => {
+          {exercises.map((ex, exIndex) => {
             const completedSetsInEx = ex.sets.filter((s) => s.completed).length;
             const isAllSetsCompleted = ex.sets.length > 0 && completedSetsInEx === ex.sets.length;
             const isActiveCard = activeExerciseId === ex.id;
@@ -1628,8 +2235,30 @@ function ActiveWorkoutComponent() {
                       </div>
                     </div>
 
-                    {/* Action Buttons: Assistir execução (▶) + Remover exercício */}
+                    {/* Action Buttons: Reorder (prep) + Assistir execução (▶) + Remover exercício */}
                     <div className="flex items-center gap-[4px] shrink-0">
+                      {!isWorkoutStarted && exercises.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={exIndex === 0}
+                            onClick={() => handleMoveExercise(exIndex, 'up')}
+                            className="bg-black hover:bg-[#151413] disabled:opacity-30 text-[#ffb95f] rounded-[8px] w-[28px] h-[32px] flex items-center justify-center transition-colors"
+                            title="Mover para cima"
+                          >
+                            <ArrowUp className="w-[13px] h-[13px]" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={exIndex === exercises.length - 1}
+                            onClick={() => handleMoveExercise(exIndex, 'down')}
+                            className="bg-black hover:bg-[#151413] disabled:opacity-30 text-[#ffb95f] rounded-[8px] w-[28px] h-[32px] flex items-center justify-center transition-colors"
+                            title="Mover para baixo"
+                          >
+                            <ArrowDown className="w-[13px] h-[13px]" />
+                          </button>
+                        </>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleOpenExerciseGuide(ex)}
@@ -1903,20 +2532,50 @@ function ActiveWorkoutComponent() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveExerciseId(ex.id);
-                    }}
-                    className={`${
-                      isContrast
-                        ? 'bg-[rgba(30,145,177,0.14)] hover:bg-[rgba(30,145,177,0.24)] text-[#6ecddd]'
-                        : 'bg-[#202017] hover:bg-[#2a2b21] text-[#d3e156]'
-                    } px-[12px] py-[4px] rounded-[8px] text-[12px] leading-[16px] shrink-0 transition-colors`}
-                  >
-                    Iniciar
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {!isWorkoutStarted && exercises.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={exIndex === 0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMoveExercise(exIndex, 'up');
+                          }}
+                          className="bg-black/80 hover:bg-white/10 disabled:opacity-30 text-[#ffb95f] border border-white/[0.08] rounded-[8px] w-[28px] h-[28px] flex items-center justify-center transition-colors"
+                          title="Mover para cima"
+                        >
+                          <ArrowUp className="w-[13px] h-[13px]" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={exIndex === exercises.length - 1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMoveExercise(exIndex, 'down');
+                          }}
+                          className="bg-black/80 hover:bg-white/10 disabled:opacity-30 text-[#ffb95f] border border-white/[0.08] rounded-[8px] w-[28px] h-[28px] flex items-center justify-center transition-colors"
+                          title="Mover para baixo"
+                        >
+                          <ArrowDown className="w-[13px] h-[13px]" />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveExerciseId(ex.id);
+                        if (isWorkoutStarted) {
+                          setFocusPhase(ex.sets.some((s) => !s.completed) ? 'executing' : 'exercise_done');
+                          setShowFullChecklistInFocus(false);
+                        }
+                      }}
+                      className="bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 border border-[#f59e0b]/30 text-[#ffb95f] px-[12px] py-[4px] rounded-[8px] text-[12px] font-semibold leading-[16px] shrink-0 transition-colors"
+                    >
+                      {isWorkoutStarted ? 'Focar' : 'Editar'}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Last Workout Reference Bar (Figma Node 30:1383) */}
@@ -1960,7 +2619,141 @@ function ActiveWorkoutComponent() {
             </div>
           )}
         </div>
+        )}
       </main>
+
+      {/* ===================================================================
+          MODAL: TROCAR PRÓXIMO EXERCÍCIO (Focus Mode Swap)
+         =================================================================== */}
+      {isSwapNextModalOpen && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
+          onClick={() => setIsSwapNextModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[448px] bg-[#100F0F] border-t sm:border border-white/10 rounded-t-[24px] sm:rounded-[24px] shadow-2xl max-h-[85vh] flex flex-col overflow-hidden"
+          >
+            <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mt-3 sm:hidden shrink-0" />
+
+            <div className="px-5 pt-4 pb-3 border-b border-white/10 flex items-start justify-between gap-2 shrink-0">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.8px] text-[#ffb95f]">
+                  Ajustar Fila do Treino
+                </span>
+                <h2 className="font-heading font-bold text-[#f8fafc] text-[20px] uppercase leading-[24px] mt-0.5">
+                  TROCAR PRÓXIMO EXERCÍCIO
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSwapNextModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#94a3b8] hover:text-white flex items-center justify-center shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto flex-1 space-y-5 scrollbar-none">
+              {/* Remaining exercises already in this workout */}
+              {(() => {
+                const remainingInWorkout = exercises.filter(
+                  (e) => e.id !== focusedExercise?.id && e.sets.some((s) => !s.completed)
+                );
+                if (remainingInWorkout.length === 0) return null;
+                return (
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8] block">
+                      Restantes nesta ficha
+                    </span>
+                    <div className="space-y-1.5">
+                      {remainingInWorkout.map((ex) => {
+                        const isCurrentlyNext = nextQueuedExercise?.id === ex.id;
+                        return (
+                          <button
+                            key={ex.id}
+                            type="button"
+                            onClick={() => handleSelectNextFromWorkout(ex.id)}
+                            className={`w-full text-left px-3.5 py-3 rounded-[12px] border flex items-center justify-between gap-2 transition-colors ${
+                              isCurrentlyNext
+                                ? 'bg-[#f59e0b]/15 border-[#f59e0b]/50'
+                                : 'bg-[#151413] hover:bg-white/[0.04] border-white/[0.08]'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <span className="block text-[13px] font-bold text-[#f8fafc] truncate">
+                                {ex.nomeExercicio}
+                              </span>
+                              <span className="block text-[10px] text-[#94a3b8]">
+                                {ex.muscleGroup} • {ex.sets.length} séries
+                              </span>
+                            </div>
+                            {isCurrentlyNext ? (
+                              <span className="text-[10px] font-bold uppercase text-[#ffb95f] bg-[#f59e0b]/20 px-2 py-0.5 rounded-full shrink-0">
+                                Atual
+                              </span>
+                            ) : (
+                              <ArrowRight className="w-4 h-4 text-[#64748b] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Or pick any exercise from catalog */}
+              <div className="space-y-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8] block">
+                  Ou escolher outro exercício do catálogo
+                </span>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[#64748b] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={swapSearch}
+                    onChange={(e) => setSwapSearch(e.target.value)}
+                    placeholder="Buscar exercício..."
+                    className="w-full h-[40px] pl-9 pr-3 rounded-[12px] bg-[#151413] border border-white/[0.08] text-[13px] text-[#f8fafc] placeholder:text-[#64748b] focus:outline-none focus:border-[#f59e0b]"
+                  />
+                </div>
+
+                <div className="space-y-1.5 max-h-[240px] overflow-y-auto scrollbar-none">
+                  {availableExercises
+                    .filter((item) => {
+                      const q = swapSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        item.nomeExercicio.toLowerCase().includes(q) ||
+                        item.muscleGroup.toLowerCase().includes(q)
+                      );
+                    })
+                    .slice(0, 25)
+                    .map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectNextFromCatalog(item)}
+                        className="w-full text-left px-3.5 py-2.5 rounded-[12px] bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <span className="block text-[13px] font-semibold text-[#f8fafc] truncate">
+                            {item.nomeExercicio}
+                          </span>
+                          <span className="block text-[10px] text-[#64748b]">
+                            {item.muscleGroup}
+                          </span>
+                        </div>
+                        <Plus className="w-4 h-4 text-[#ffb95f] shrink-0" />
+                      </button>
+                    ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* STICKY BOTTOM CONTROLS & REST DOCK (Figma Node 30:1427) */}
       {exercises.length > 0 && (
@@ -1972,8 +2765,8 @@ function ActiveWorkoutComponent() {
           } to-transparent px-[16px] py-[12px]`}
         >
           <div className="max-w-md mx-auto flex flex-col gap-[10px]">
-            {/* Floating Rest Timer Pill (Figma Node 30:1428 - Inline instead of modal) */}
-            {isRestActive && (
+            {/* Floating Rest Timer Pill (hidden while Focus Player already displays hero rest timer) */}
+            {isRestActive && !(isWorkoutStarted && focusPhase === 'resting') && (
               <div
                 className={`${
                   isContrast ? 'bg-black' : 'bg-[#202017]'
