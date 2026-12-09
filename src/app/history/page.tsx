@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import AppHeader from '@/components/AppHeader';
@@ -22,6 +22,8 @@ import {
   Dumbbell,
   Star,
   History as HistoryIcon,
+  X,
+  Trash2,
 } from 'lucide-react';
 
 interface LogSet {
@@ -57,6 +59,7 @@ interface WorkoutSession {
   totalSets: number;
   prCount: number;
   exercises: SessionExercise[];
+  logIds?: string[];
 }
 
 const MONTH_SHORT = [
@@ -352,6 +355,8 @@ export default function HistoryPage() {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
+  const [sessionToDelete, setSessionToDelete] = useState<WorkoutSession | null>(null);
+  const [deletingSession, setDeletingSession] = useState(false);
 
   // Calendar view states
   const [calMonth, setCalMonth] = useState(() => {
@@ -496,6 +501,7 @@ export default function HistoryPage() {
           totalSets,
           prCount,
           exercises: Object.values(exMap),
+          logIds: items.map((it) => it.id).filter(Boolean),
         };
       });
 
@@ -594,6 +600,25 @@ export default function HistoryPage() {
 
   const selectedDaySessions = sessionsByDayKey[selectedCalDayKey] || [];
 
+  const handleConfirmDeleteSession = async () => {
+    if (!sessionToDelete || !user) return;
+    setDeletingSession(true);
+    try {
+      if (!isPreviewMode && user.uid !== 'preview_user_uid' && sessionToDelete.logIds?.length) {
+        await Promise.all(
+          sessionToDelete.logIds.map((logId) => deleteDoc(doc(db, 'strength_logs', logId)))
+        );
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== sessionToDelete.id));
+      setSessionToDelete(null);
+    } catch (err) {
+      console.error('Error deleting workout session:', err);
+      alert('Não foi possível excluir esta atividade. Tente novamente.');
+    } finally {
+      setDeletingSession(false);
+    }
+  };
+
   const renderSessionCard = (session: WorkoutSession, isNewest = false) => {
     const visibleExercises = session.exercises.slice(0, 4);
 
@@ -623,12 +648,23 @@ export default function HistoryPage() {
             </h3>
           </div>
 
-          {session.prCount > 0 && (
-            <span className="bg-[#ffb95f] text-[#100F0F] px-[9px] py-[3px] rounded-full text-[10px] font-bold uppercase tracking-[0.4px] flex items-center gap-1 shrink-0 shadow-sm">
-              <Trophy className="w-[11px] h-[11px]" />
-              RECORDE
-            </span>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {session.prCount > 0 && (
+              <span className="bg-[#ffb95f] text-[#100F0F] px-[9px] py-[3px] rounded-full text-[10px] font-bold uppercase tracking-[0.4px] flex items-center gap-1 shrink-0 shadow-sm">
+                <Trophy className="w-[11px] h-[11px]" />
+                RECORDE
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setSessionToDelete(session)}
+              aria-label={`Excluir ${session.title}`}
+              title="Excluir atividade"
+              className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-[#ff6e61]/20 text-[#94a3b8] hover:text-[#ff6e61] flex items-center justify-center shrink-0 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Metrics Strip */}
@@ -996,6 +1032,61 @@ export default function HistoryPage() {
           </div>
         )}
       </main>
+
+      {/* Delete Activity Confirmation Pop-up */}
+      {sessionToDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200"
+          onClick={() => !deletingSession && setSessionToDelete(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#151413] border border-white/[0.08] rounded-[20px] p-5 shadow-2xl w-full max-w-sm text-center space-y-4"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#ff6e61]/15 text-[#ff6e61] flex items-center justify-center mx-auto">
+              <Trash2 className="w-5 h-5" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="font-heading font-bold text-[20px] uppercase text-[#f8fafc]">
+                Excluir atividade?
+              </h2>
+              <p className="text-xs text-[#94a3b8] leading-relaxed">
+                Tem certeza que deseja excluir{' '}
+                <strong className="text-[#f8fafc]">{sessionToDelete.title}</strong> (
+                {formatRelativeDateLabel(sessionToDelete.dateObj, sessionToDelete.timeStr)})? Essa
+                ação não pode ser desfeita.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={deletingSession}
+                onClick={() => setSessionToDelete(null)}
+                className="flex-1 py-2.5 rounded-full bg-[#100F0F] hover:bg-white/[0.06] border border-white/[0.12] text-[#f8fafc] text-xs font-semibold transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deletingSession}
+                onClick={handleConfirmDeleteSession}
+                className="flex-1 py-2.5 rounded-full bg-[#ff6e61] hover:opacity-90 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-opacity"
+              >
+                {deletingSession ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Excluindo...</span>
+                  </>
+                ) : (
+                  <span>Sim, excluir</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <BottomNavigation />
     </div>

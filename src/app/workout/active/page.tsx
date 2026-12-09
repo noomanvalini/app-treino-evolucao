@@ -2359,29 +2359,29 @@ function ActiveWorkoutComponent() {
 
                   {/* Exercise Card Header (Figma Node 30:1224) */}
                   <div className="flex items-center justify-between pt-[4px] w-full gap-2">
-                    <div className="flex flex-col gap-[2px] items-start min-w-0 flex-1">
+                    <div className="flex flex-col gap-[2px] items-start min-w-0 flex-1 pr-1">
                       <h2
-                        className={`font-bold text-[15px] leading-[18.75px] truncate w-full ${
+                        className={`font-bold text-[13px] leading-[17px] truncate w-full ${
                           isContrast ? 'text-black' : 'text-[#f8fafc]'
                         }`}
                       >
                         {ex.nomeExercicio}
                       </h2>
-                      <div className="flex items-center gap-[8px]">
+                      <div className="flex items-center gap-[6px] min-w-0 max-w-full">
                         <span
-                          className={`font-bold text-[10px] tracking-[0.5px] uppercase leading-[14px] ${
+                          className={`font-bold text-[9px] tracking-[0.4px] uppercase leading-[13px] truncate ${
                             isContrast ? 'text-[#f59e0b]' : 'text-[#effe6f]'
                           }`}
                         >
                           {ex.muscleGroup}
                         </span>
-                        <span className="text-[#64748b] text-[10px]">•</span>
+                        <span className="text-[#64748b] text-[9px] shrink-0">•</span>
                         <span
-                          className={`font-normal text-[12px] leading-[16px] ${
+                          className={`font-normal text-[11px] leading-[14px] shrink-0 ${
                             isContrast ? 'text-[#151413]' : 'text-[#94a3b8]'
                           }`}
                         >
-                          {completedSetsInEx} de {ex.sets.length} séries
+                          {completedSetsInEx}/{ex.sets.length} séries
                         </span>
                       </div>
                     </div>
@@ -2664,21 +2664,21 @@ function ActiveWorkoutComponent() {
                 } rounded-[16px] p-[14px] flex flex-col gap-[10px] w-full cursor-pointer transition-colors`}
               >
                 <div className="flex items-center justify-between w-full gap-2">
-                  <div className="flex flex-col gap-[2px] items-start min-w-0">
+                  <div className="flex flex-col gap-[2px] items-start min-w-0 flex-1 pr-1">
                     <h2
-                      className={`font-bold text-[15px] leading-[20px] truncate ${
+                      className={`font-bold text-[13px] leading-[17px] truncate w-full ${
                         isContrast ? 'text-[#f8fafc]' : 'text-[#94a3b8]'
                       }`}
                     >
                       {ex.nomeExercicio}
                     </h2>
-                    <div className="flex items-center gap-[8px]">
-                      <span className="font-bold text-[#64748b] text-[10px] tracking-[0.8px] uppercase leading-[14px]">
+                    <div className="flex items-center gap-[6px] min-w-0 max-w-full">
+                      <span className="font-bold text-[#64748b] text-[9px] tracking-[0.4px] uppercase leading-[13px] truncate">
                         {ex.muscleGroup}
                       </span>
-                      <span className="text-[#64748b] text-[10px]">•</span>
-                      <span className="font-normal text-[#64748b] text-[12px] leading-[16px]">
-                        {completedSetsInEx} de {ex.sets.length} séries
+                      <span className="text-[#64748b] text-[9px] shrink-0">•</span>
+                      <span className="font-normal text-[#64748b] text-[11px] leading-[14px] shrink-0">
+                        {completedSetsInEx}/{ex.sets.length} séries
                       </span>
                     </div>
                   </div>
