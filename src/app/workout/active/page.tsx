@@ -143,6 +143,10 @@ function ActiveWorkoutComponent() {
   const [swapSearch, setSwapSearch] = useState('');
   const [showFullChecklistInFocus, setShowFullChecklistInFocus] = useState(false);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+  const [isResumeConfirmOpen, setIsResumeConfirmOpen] = useState(false);
+  const pendingPausedActionRef = useRef<(() => void) | null>(null);
+  const setAccumulatedSecsRef = useRef(0);
+  const setLastResumeTimeRef = useRef<number | null>(null);
 
   // Add Exercise Modal State
   const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
@@ -310,14 +314,21 @@ function ActiveWorkoutComponent() {
                   typeof parsed.restSecondsTotal === 'number' ? parsed.restSecondsTotal : 0;
 
                 if (isStarted && !isPaused && restoredPhase === 'executing') {
-                  setCurrentSetSeconds(savedSetSecs + elapsedSinceSave);
+                  const restoredSetSecs = savedSetSecs + elapsedSinceSave;
+                  setAccumulatedSecsRef.current = restoredSetSecs;
+                  setLastResumeTimeRef.current = now;
+                  setCurrentSetSeconds(restoredSetSecs);
                   setActiveSecondsTotal(savedActiveSecs + elapsedSinceSave);
                   setRestSecondsTotal(savedRestSecs);
                 } else if (isStarted && !isPaused && restoredPhase === 'resting') {
+                  setAccumulatedSecsRef.current = savedSetSecs;
+                  setLastResumeTimeRef.current = null;
                   setCurrentSetSeconds(savedSetSecs);
                   setActiveSecondsTotal(savedActiveSecs);
                   setRestSecondsTotal(savedRestSecs + elapsedSinceSave);
                 } else {
+                  setAccumulatedSecsRef.current = savedSetSecs;
+                  setLastResumeTimeRef.current = null;
                   setCurrentSetSeconds(savedSetSecs);
                   setActiveSecondsTotal(savedActiveSecs);
                   setRestSecondsTotal(savedRestSecs);
@@ -661,16 +672,16 @@ function ActiveWorkoutComponent() {
     };
   }, [isInitialized, isWorkoutStarted, isTimerPaused, isWorkoutCompleted]);
 
-  // 3b. Inline Rest Timer Countdown
+  // 3b. Inline Rest Timer Countdown (respects workout pause)
   useEffect(() => {
-    if (!isRestActive) return;
+    if (!isRestActive || isTimerPaused) return;
 
     if (!restEndTimeRef.current) {
       restEndTimeRef.current = Date.now() + restRemainingSecs * 1000;
     }
 
     const tick = () => {
-      if (!restEndTimeRef.current) return;
+      if (!restEndTimeRef.current || isTimerPausedRef.current) return;
       const diff = Math.max(0, Math.ceil((restEndTimeRef.current - Date.now()) / 1000));
       setRestRemainingSecs(diff);
       if (diff <= 0) {
@@ -682,14 +693,26 @@ function ActiveWorkoutComponent() {
     tick();
     const interval = setInterval(tick, 250);
     return () => clearInterval(interval);
-  }, [isRestActive]);
+  }, [isRestActive, isTimerPaused]);
 
-  // 3c. Per-set Timer + Active vs Rest Time Tracker
+  // 3c. Per-set Timer (wall-clock safe across pause/resume) + Active vs Rest Time Tracker
   useEffect(() => {
     if (!isWorkoutStarted || isTimerPaused || isWorkoutCompleted) return;
+
+    if (focusPhase === 'executing' && !setLastResumeTimeRef.current) {
+      setLastResumeTimeRef.current = Date.now();
+    }
+
     const interval = setInterval(() => {
       if (focusPhase === 'executing') {
-        setCurrentSetSeconds((prev) => prev + 1);
+        if (setLastResumeTimeRef.current) {
+          const liveSetSecs =
+            setAccumulatedSecsRef.current +
+            Math.max(0, Math.floor((Date.now() - setLastResumeTimeRef.current) / 1000));
+          setCurrentSetSeconds(liveSetSecs);
+        } else {
+          setCurrentSetSeconds((prev) => prev + 1);
+        }
         setActiveSecondsTotal((prev) => prev + 1);
       } else if (focusPhase === 'resting') {
         setRestSecondsTotal((prev) => prev + 1);
@@ -1048,6 +1071,8 @@ function ActiveWorkoutComponent() {
     setIsWorkoutStarted(true);
     setIsTimerPaused(false);
     setElapsedSeconds(0);
+    setAccumulatedSecsRef.current = 0;
+    setLastResumeTimeRef.current = now;
     setCurrentSetSeconds(0);
     setActiveSecondsTotal(0);
     setRestSecondsTotal(0);
@@ -1099,135 +1124,167 @@ function ActiveWorkoutComponent() {
     return null;
   })();
 
-  const handleFocusStartRest = () => {
-    if (!focusedExercise) return;
-    const targetSet = focusedExercise.sets.find((s) => !s.completed);
-    if (!targetSet) {
-      setFocusPhase('exercise_done');
+  const resetSetTimerForNewSet = () => {
+    setAccumulatedSecsRef.current = 0;
+    setLastResumeTimeRef.current = isTimerPausedRef.current ? null : Date.now();
+    setCurrentSetSeconds(0);
+  };
+
+  const runOrPromptResume = (action: () => void) => {
+    if (isWorkoutStartedRef.current && isTimerPausedRef.current) {
+      pendingPausedActionRef.current = action;
+      setIsResumeConfirmOpen(true);
       return;
     }
+    action();
+  };
 
-    // Smart pre-fill from current set, last completed set in this exercise, or historical cache
-    const completedInEx = focusedExercise.sets.filter((s) => s.completed);
-    const lastCompleted = completedInEx[completedInEx.length - 1];
-    const past = latestLogsCache[focusedExercise.exerciseId];
+  const handleFocusStartRest = () => {
+    runOrPromptResume(() => {
+      if (!focusedExercise) return;
+      const targetSet = focusedExercise.sets.find((s) => !s.completed);
+      if (!targetSet) {
+        setFocusPhase('exercise_done');
+        return;
+      }
 
-    const initialWeight =
-      targetSet.cargaKg !== '' && targetSet.cargaKg !== undefined
-        ? String(targetSet.cargaKg)
-        : lastCompleted && lastCompleted.cargaKg !== ''
-        ? String(lastCompleted.cargaKg)
-        : past?.cargaKg
-        ? String(past.cargaKg)
-        : '';
+      // Freeze per-set timer while resting
+      if (setLastResumeTimeRef.current) {
+        setAccumulatedSecsRef.current += Math.max(
+          0,
+          Math.floor((Date.now() - setLastResumeTimeRef.current) / 1000)
+        );
+        setLastResumeTimeRef.current = null;
+      }
 
-    const initialReps =
-      targetSet.reps !== '' && targetSet.reps !== undefined
-        ? String(targetSet.reps)
-        : lastCompleted && lastCompleted.reps !== ''
-        ? String(lastCompleted.reps)
-        : past?.reps
-        ? String(past.reps)
-        : '';
+      // Smart pre-fill from current set, last completed set in this exercise, or historical cache
+      const completedInEx = focusedExercise.sets.filter((s) => s.completed);
+      const lastCompleted = completedInEx[completedInEx.length - 1];
+      const past = latestLogsCache[focusedExercise.exerciseId];
 
-    setRestingSetId(targetSet.id);
-    setRestLogWeight(initialWeight);
-    setRestLogReps(initialReps);
-    setFocusPhase('resting');
-    startInlineRestTimer(restDuration);
+      const initialWeight =
+        targetSet.cargaKg !== '' && targetSet.cargaKg !== undefined
+          ? String(targetSet.cargaKg)
+          : lastCompleted && lastCompleted.cargaKg !== ''
+          ? String(lastCompleted.cargaKg)
+          : past?.cargaKg
+          ? String(past.cargaKg)
+          : '';
+
+      const initialReps =
+        targetSet.reps !== '' && targetSet.reps !== undefined
+          ? String(targetSet.reps)
+          : lastCompleted && lastCompleted.reps !== ''
+          ? String(lastCompleted.reps)
+          : past?.reps
+          ? String(past.reps)
+          : '';
+
+      setRestingSetId(targetSet.id);
+      setRestLogWeight(initialWeight);
+      setRestLogReps(initialReps);
+      setFocusPhase('resting');
+      startInlineRestTimer(restDuration);
+    });
   };
 
   const handleFocusContinue = () => {
-    if (!focusedExercise) return;
+    runOrPromptResume(() => {
+      if (!focusedExercise) return;
 
-    const targetSetId =
-      focusPhase === 'resting' && restingSetId
-        ? restingSetId
-        : focusedExercise.sets.find((s) => !s.completed)?.id;
+      const targetSetId =
+        focusPhase === 'resting' && restingSetId
+          ? restingSetId
+          : focusedExercise.sets.find((s) => !s.completed)?.id;
 
-    if (!targetSetId) {
+      if (!targetSetId) {
+        handleSkipRestTimer();
+        setRestingSetId(null);
+        setFocusPhase('exercise_done');
+        return;
+      }
+
+      const parsedWeight =
+        restLogWeight.trim() === '' ? '' : Number(restLogWeight.replace(',', '.'));
+      const parsedReps = restLogReps.trim() === '' ? '' : parseInt(restLogReps, 10);
+
+      // Compute remaining incomplete sets synchronously BEFORE setExercises
+      const remainingIncompleteAfter = focusedExercise.sets.filter(
+        (s) => !s.completed && s.id !== targetSetId
+      ).length;
+
+      setExercises((prev) =>
+        prev.map((ex) => {
+          if (ex.id !== focusedExercise.id) return ex;
+          const updatedSets = ex.sets.map((s) => {
+            if (s.id !== targetSetId) return s;
+            if (focusPhase === 'resting') {
+              return {
+                ...s,
+                cargaKg:
+                  typeof parsedWeight === 'number' && !isNaN(parsedWeight)
+                    ? parsedWeight
+                    : s.cargaKg,
+                reps:
+                  typeof parsedReps === 'number' && !isNaN(parsedReps) ? parsedReps : s.reps,
+                completed: true
+              };
+            }
+            return { ...s, completed: true };
+          });
+          return { ...ex, sets: updatedSets };
+        })
+      );
+
       handleSkipRestTimer();
       setRestingSetId(null);
-      setFocusPhase('exercise_done');
-      return;
-    }
+      resetSetTimerForNewSet();
 
-    const parsedWeight =
-      restLogWeight.trim() === '' ? '' : Number(restLogWeight.replace(',', '.'));
-    const parsedReps = restLogReps.trim() === '' ? '' : parseInt(restLogReps, 10);
-
-    // Compute remaining incomplete sets synchronously BEFORE setExercises
-    const remainingIncompleteAfter = focusedExercise.sets.filter(
-      (s) => !s.completed && s.id !== targetSetId
-    ).length;
-
-    setExercises((prev) =>
-      prev.map((ex) => {
-        if (ex.id !== focusedExercise.id) return ex;
-        const updatedSets = ex.sets.map((s) => {
-          if (s.id !== targetSetId) return s;
-          if (focusPhase === 'resting') {
-            return {
-              ...s,
-              cargaKg:
-                typeof parsedWeight === 'number' && !isNaN(parsedWeight)
-                  ? parsedWeight
-                  : s.cargaKg,
-              reps:
-                typeof parsedReps === 'number' && !isNaN(parsedReps) ? parsedReps : s.reps,
-              completed: true
-            };
-          }
-          return { ...s, completed: true };
-        });
-        return { ...ex, sets: updatedSets };
-      })
-    );
-
-    handleSkipRestTimer();
-    setRestingSetId(null);
-    setCurrentSetSeconds(0);
-
-    if (remainingIncompleteAfter === 0) {
-      setFocusPhase('exercise_done');
-    } else {
-      setFocusPhase('executing');
-    }
+      if (remainingIncompleteAfter === 0) {
+        setFocusPhase('exercise_done');
+      } else {
+        setFocusPhase('executing');
+      }
+    });
   };
 
   const handleFocusExtraSet = () => {
-    if (!focusedExercise) return;
-    const lastSet = focusedExercise.sets[focusedExercise.sets.length - 1];
-    const past = latestLogsCache[focusedExercise.exerciseId];
-    const newSet: WorkoutSet = {
-      id: `set_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      setNumber: focusedExercise.sets.length + 1,
-      cargaKg: lastSet?.cargaKg ?? past?.cargaKg ?? '',
-      reps: lastSet?.reps ?? past?.reps ?? '',
-      completed: false,
-      previousRef: lastSet?.previousRef || (past ? `${past.cargaKg}kg × ${past.reps}` : undefined)
-    };
+    runOrPromptResume(() => {
+      if (!focusedExercise) return;
+      const lastSet = focusedExercise.sets[focusedExercise.sets.length - 1];
+      const past = latestLogsCache[focusedExercise.exerciseId];
+      const newSet: WorkoutSet = {
+        id: `set_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        setNumber: focusedExercise.sets.length + 1,
+        cargaKg: lastSet?.cargaKg ?? past?.cargaKg ?? '',
+        reps: lastSet?.reps ?? past?.reps ?? '',
+        completed: false,
+        previousRef: lastSet?.previousRef || (past ? `${past.cargaKg}kg × ${past.reps}` : undefined)
+      };
 
-    setExercises((prev) =>
-      prev.map((ex) =>
-        ex.id === focusedExercise.id ? { ...ex, sets: [...ex.sets, newSet] } : ex
-      )
-    );
-    setRestingSetId(null);
-    setCurrentSetSeconds(0);
-    setFocusPhase('executing');
+      setExercises((prev) =>
+        prev.map((ex) =>
+          ex.id === focusedExercise.id ? { ...ex, sets: [...ex.sets, newSet] } : ex
+        )
+      );
+      setRestingSetId(null);
+      resetSetTimerForNewSet();
+      setFocusPhase('executing');
+    });
   };
 
   const handleFocusNextExercise = () => {
-    handleSkipRestTimer();
-    setRestingSetId(null);
-    setCurrentSetSeconds(0);
-    if (nextQueuedExercise) {
-      setActiveExerciseId(nextQueuedExercise.id);
-      setFocusPhase('executing');
-    } else {
-      setIsFinishModalOpen(true);
-    }
+    runOrPromptResume(() => {
+      handleSkipRestTimer();
+      setRestingSetId(null);
+      resetSetTimerForNewSet();
+      if (nextQueuedExercise) {
+        setActiveExerciseId(nextQueuedExercise.id);
+        setFocusPhase('executing');
+      } else {
+        setIsFinishModalOpen(true);
+      }
+    });
   };
 
   const handleSelectNextFromWorkout = (targetExId: string) => {
@@ -1279,10 +1336,11 @@ function ActiveWorkoutComponent() {
   };
 
   const handleTogglePause = () => {
-    const nextPaused = !isTimerPaused;
+    const nextPaused = !isTimerPausedRef.current;
     const now = Date.now();
 
     if (nextPaused) {
+      // Freeze main workout timer
       if (lastResumeTimeRef.current) {
         accumulatedSecondsRef.current += Math.max(
           0,
@@ -1291,8 +1349,38 @@ function ActiveWorkoutComponent() {
       }
       lastResumeTimeRef.current = null;
       setElapsedSeconds(accumulatedSecondsRef.current);
+
+      // Freeze per-set timer without resetting it
+      if (setLastResumeTimeRef.current) {
+        setAccumulatedSecsRef.current += Math.max(
+          0,
+          Math.floor((now - setLastResumeTimeRef.current) / 1000)
+        );
+      } else {
+        setAccumulatedSecsRef.current = currentSetSeconds;
+      }
+      setLastResumeTimeRef.current = null;
+      setCurrentSetSeconds(setAccumulatedSecsRef.current);
+
+      // Freeze rest countdown if active
+      if (isRestActive && restEndTimeRef.current) {
+        const remaining = Math.max(0, Math.ceil((restEndTimeRef.current - now) / 1000));
+        setRestRemainingSecs(remaining);
+        restEndTimeRef.current = null;
+      }
     } else {
+      // Resume main workout timer
       lastResumeTimeRef.current = now;
+
+      // Resume per-set timer from accumulated seconds (never resets!)
+      if (focusPhase === 'executing') {
+        setLastResumeTimeRef.current = now;
+      }
+
+      // Resume rest countdown from frozen remaining seconds
+      if (isRestActive && restRemainingSecs > 0) {
+        restEndTimeRef.current = now + restRemainingSecs * 1000;
+      }
     }
 
     isTimerPausedRef.current = nextPaused;
@@ -2820,33 +2908,67 @@ function ActiveWorkoutComponent() {
                     <div className="space-y-1.5">
                       {remainingInWorkout.map((ex) => {
                         const isCurrentlyNext = nextQueuedExercise?.id === ex.id;
+                        const previewSrc = ex.thumbnailUrl || ex.gifUrl;
                         return (
-                          <button
+                          <div
                             key={ex.id}
-                            type="button"
-                            onClick={() => handleSelectNextFromWorkout(ex.id)}
-                            className={`w-full text-left px-3.5 py-3 rounded-[12px] border flex items-center justify-between gap-2 transition-colors ${
+                            className={`w-full px-2.5 py-2 rounded-[12px] border flex items-center justify-between gap-2 transition-colors ${
                               isCurrentlyNext
                                 ? 'bg-[#f59e0b]/15 border-[#f59e0b]/50'
                                 : 'bg-[#151413] hover:bg-white/[0.04] border-white/[0.08]'
                             }`}
                           >
-                            <div className="min-w-0">
-                              <span className="block text-[13px] font-bold text-[#f8fafc] truncate">
-                                {ex.nomeExercicio}
-                              </span>
-                              <span className="block text-[10px] text-[#94a3b8]">
-                                {ex.muscleGroup} • {ex.sets.length} séries
-                              </span>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectNextFromWorkout(ex.id)}
+                              className="flex-1 flex items-center gap-2.5 text-left min-w-0"
+                            >
+                              <div className="w-10 h-10 rounded-[8px] bg-white border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+                                {previewSrc ? (
+                                  <img
+                                    src={previewSrc}
+                                    alt={ex.nomeExercicio}
+                                    className="w-full h-full object-contain"
+                                  />
+                                ) : (
+                                  <Dumbbell className="h-4 w-4 text-[#64748b]" />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <span className="block text-[13px] font-bold text-[#f8fafc] truncate">
+                                  {ex.nomeExercicio}
+                                </span>
+                                <span className="block text-[10px] text-[#94a3b8]">
+                                  {ex.muscleGroup} • {ex.sets.length} séries
+                                </span>
+                              </div>
+                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenExerciseGuide(ex);
+                                }}
+                                className="p-2 rounded-[8px] bg-[#100F0F] hover:bg-white/10 text-[#ffb95f] transition-colors"
+                                title="Ver execução (GIF)"
+                              >
+                                <Play className="w-3.5 h-3.5 fill-current" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSelectNextFromWorkout(ex.id)}
+                                className="p-2 rounded-[8px] bg-white/[0.08] hover:bg-white/[0.14] text-[#f8fafc] transition-colors"
+                                title="Selecionar como próximo"
+                              >
+                                {isCurrentlyNext ? (
+                                  <Check className="w-3.5 h-3.5 text-[#d3e156]" />
+                                ) : (
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                )}
+                              </button>
                             </div>
-                            {isCurrentlyNext ? (
-                              <span className="text-[10px] font-bold uppercase text-[#ffb95f] bg-[#f59e0b]/20 px-2 py-0.5 rounded-full shrink-0">
-                                Atual
-                              </span>
-                            ) : (
-                              <ArrowRight className="w-4 h-4 text-[#64748b] shrink-0" />
-                            )}
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -2881,24 +3003,62 @@ function ActiveWorkoutComponent() {
                       );
                     })
                     .slice(0, 25)
-                    .map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleSelectNextFromCatalog(item)}
-                        className="w-full text-left px-3.5 py-2.5 rounded-[12px] bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-2 transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <span className="block text-[13px] font-semibold text-[#f8fafc] truncate">
-                            {item.nomeExercicio}
-                          </span>
-                          <span className="block text-[10px] text-[#64748b]">
-                            {item.muscleGroup}
-                          </span>
+                    .map((item) => {
+                      const previewSrc = item.thumbnailUrl || item.gifUrl;
+                      return (
+                        <div
+                          key={item.id}
+                          className="w-full px-2.5 py-2 rounded-[12px] bg-[#151413] hover:bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-2 transition-colors"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleSelectNextFromCatalog(item)}
+                            className="flex-1 flex items-center gap-2.5 text-left min-w-0"
+                          >
+                            <div className="w-10 h-10 rounded-[8px] bg-white border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+                              {previewSrc ? (
+                                <img
+                                  src={previewSrc}
+                                  alt={item.nomeExercicio}
+                                  className="w-full h-full object-contain"
+                                />
+                              ) : (
+                                <Dumbbell className="h-4 w-4 text-[#64748b]" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <span className="block text-[13px] font-semibold text-[#f8fafc] truncate">
+                                {item.nomeExercicio}
+                              </span>
+                              <span className="block text-[10px] text-[#64748b]">
+                                {item.muscleGroup}
+                              </span>
+                            </div>
+                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenExerciseGuide(item);
+                              }}
+                              className="p-2 rounded-[8px] bg-[#100F0F] hover:bg-white/10 text-[#ffb95f] transition-colors"
+                              title="Ver execução (GIF)"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectNextFromCatalog(item)}
+                              className="p-2 rounded-[8px] bg-[#f8fafc] hover:bg-white text-[#100F0F] transition-colors"
+                              title="Selecionar como próximo"
+                            >
+                              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                            </button>
+                          </div>
                         </div>
-                        <Plus className="w-4 h-4 text-[#ffb95f] shrink-0" />
-                      </button>
-                    ))}
+                      );
+                    })}
                 </div>
               </div>
             </div>
@@ -3166,22 +3326,23 @@ function ActiveWorkoutComponent() {
                   })
                   .map((ex) => {
                     const past = latestLogsCache[ex.id];
+                    const previewSrc = ex.thumbnailUrl || ex.gifUrl;
                     return (
                       <div
                         key={ex.id}
-                        className="w-full p-2.5 rounded-[12px] bg-black hover:bg-[#1c1c13] flex items-center justify-between transition-all group"
+                        className="w-full p-2.5 rounded-[12px] bg-black hover:bg-white/[0.04] border border-white/[0.06] flex items-center justify-between transition-all group"
                       >
                         <button
                           type="button"
                           onClick={() => handleAddExerciseToWorkout(ex)}
                           className="flex-1 flex items-center gap-3 text-left min-w-0 pr-2"
                         >
-                          <div className="w-10 h-10 rounded-[8px] bg-[#151413] flex items-center justify-center shrink-0 overflow-hidden relative">
-                            {ex.thumbnailUrl ? (
+                          <div className="w-11 h-11 rounded-[8px] bg-white border border-white/15 flex items-center justify-center shrink-0 overflow-hidden relative">
+                            {previewSrc ? (
                               <img
-                                src={ex.thumbnailUrl}
+                                src={previewSrc}
                                 alt={ex.nomeExercicio}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                               />
                             ) : (
                               <Dumbbell className="h-5 w-5 text-[#64748b]" />
@@ -3454,9 +3615,64 @@ function ActiveWorkoutComponent() {
         </div>
       )}
 
+      {/* Modal: Workout Paused Reminder ("Deseja despausar?") */}
+      {isResumeConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200"
+          onClick={() => {
+            pendingPausedActionRef.current = null;
+            setIsResumeConfirmOpen(false);
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#151413] border border-white/[0.08] rounded-[20px] p-6 shadow-2xl w-full max-w-sm text-center space-y-4"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#f59e0b]/15 text-[#ffb95f] flex items-center justify-center mx-auto">
+              <Pause className="w-5 h-5" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="font-heading font-bold text-[20px] uppercase text-[#f8fafc]">
+                Treino em pausa
+              </h2>
+              <p className="text-xs text-[#94a3b8] leading-relaxed">
+                Seu treino está pausado no momento. Deseja despausar agora para continuar?
+              </p>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  handleTogglePause();
+                  setIsResumeConfirmOpen(false);
+                  const fn = pendingPausedActionRef.current;
+                  pendingPausedActionRef.current = null;
+                  if (fn) fn();
+                }}
+                className="w-full py-3 rounded-full bg-[#f8fafc] hover:bg-white text-[#100F0F] font-heading font-semibold text-[15px] uppercase tracking-[0.4px] transition-all active:scale-95"
+              >
+                Despausar e continuar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  pendingPausedActionRef.current = null;
+                  setIsResumeConfirmOpen(false);
+                }}
+                className="w-full py-2.5 rounded-full bg-[#100F0F] hover:bg-white/[0.06] border border-white/[0.12] text-[#94a3b8] hover:text-[#f8fafc] font-semibold text-xs transition-colors"
+              >
+                Manter pausado
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal: Exercise Demonstration (GIF + Descrição) */}
       {exerciseGuideModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
           <div className="bg-[#151413] bg-[linear-gradient(0deg,rgba(255,255,255,0.02),rgba(255,255,255,0.02))] border border-[rgba(255,255,255,0.08)] rounded-[16px] p-5 shadow-2xl w-full max-w-sm flex flex-col max-h-[90vh] space-y-4">
             <div className="flex items-start justify-between border-b border-[rgba(255,255,255,0.08)] pb-3">
               <div className="space-y-0.5 pr-2 min-w-0">
